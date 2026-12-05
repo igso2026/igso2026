@@ -24,22 +24,29 @@ form.addEventListener("submit", async (event) => {
   button.textContent = "Submitting...";
 
   try {
-    // Wait until Firebase checks the current login
-    let unsubscribe = () => {};
-
+    // Check current Firebase login
     const currentUser = await new Promise((resolve) => {
+      let unsubscribe = () => {};
+
       unsubscribe = onAuthStateChanged(auth, (user) => {
         unsubscribe();
         resolve(user);
       });
     });
 
-    // Sign in anonymously if nobody is logged in
+    // Sign in anonymously if needed
     if (!currentUser) {
       await signInAnonymously(auth);
     }
 
     const formData = new FormData(form);
+
+    // Generate unique Registration ID
+    const studentRef = doc(collection(db, "participants"));
+    const registrationId = studentRef.id;
+
+    // Generate unique Roll Number
+    const rollNumber = "IGSO26-" + registrationId;
 
     const student = {
       fullName: formData.get("fullName").trim(),
@@ -49,6 +56,10 @@ form.addEventListener("submit", async (event) => {
       school: formData.get("school").trim(),
       className: formData.get("className").trim(),
       district: formData.get("district").trim(),
+
+      registrationId: registrationId,
+      rollNumber: rollNumber,
+
       createdAt: serverTimestamp()
     };
 
@@ -58,14 +69,13 @@ form.addEventListener("submit", async (event) => {
       student.email = email;
     }
 
-    const studentRef = doc(collection(db, "participants"));
-
-    student.registrationId = studentRef.id;
-
     await setDoc(studentRef, student);
 
     message.textContent =
-      "Registration successful! Your ID: " + studentRef.id;
+      "Registration successful! Roll Number: " +
+      rollNumber +
+      " | Registration ID: " +
+      registrationId;
 
     message.style.color = "#38bdf8";
 
