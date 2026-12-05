@@ -14,7 +14,6 @@ import {
   where
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-// ADMIN UID
 const ADMIN_UID = "g7pxT6qalAOzmuGxEI4PJXfOR012";
 
 // HTML ELEMENTS
@@ -22,6 +21,14 @@ const loginSection = document.getElementById("loginSection");
 const dashboardSection = document.getElementById("dashboardSection");
 const loginForm = document.getElementById("loginForm");
 const loginMessage = document.getElementById("loginMessage");
+
+const pendingApplications = document.getElementById("pendingApplications");
+const pendingCount = document.getElementById("pendingCount");
+const confirmedCount = document.getElementById("confirmedCount");
+const rejectedCount = document.getElementById("rejectedCount");
+
+const adminMessage = document.getElementById("adminMessage");
+const refreshButton = document.getElementById("refreshButton");
 
 const guardianSearch = document.getElementById("guardianSearch");
 const searchButton = document.getElementById("searchButton");
@@ -32,11 +39,15 @@ const studentProfiles = document.getElementById("studentProfiles");
 
 const logoutButton = document.getElementById("logoutButton");
 
+const participantsRef = collection(db, "participants");
+
 // ADMIN AUTHENTICATION
-onAuthStateChanged(auth, (user) => {
+onAuthStateChanged(auth, async (user) => {
   if (user && user.uid === ADMIN_UID) {
     loginSection.style.display = "none";
     dashboardSection.style.display = "block";
+
+    await loadApplications();
   } else {
     loginSection.style.display = "block";
     dashboardSection.style.display = "none";
@@ -48,6 +59,8 @@ onAuthStateChanged(auth, (user) => {
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
+  const button = loginForm.querySelector('button[type="submit"]');
+  button.disabled = true;
   loginMessage.textContent = "Logging in...";
 
   const email = document.getElementById("adminEmail").value.trim();
@@ -69,8 +82,131 @@ loginForm.addEventListener("submit", async (event) => {
 
   } catch (error) {
     loginMessage.textContent = error.message;
+  } finally {
+    button.disabled = false;
   }
 });
+
+// LOAD APPLICATIONS
+async function loadApplications() {
+  refreshButton.disabled = true;
+  adminMessage.textContent = "Loading applications...";
+  pendingApplications.replaceChildren();
+
+  try {
+    const snapshot = await getDocs(participantsRef);
+
+    let pending = 0;
+    let confirmed = 0;
+    let rejected = 0;
+
+    const pendingStudents = [];
+
+    snapshot.forEach((docSnap) => {
+      const student = docSnap.data();
+
+      if (student.status === "pending") {
+        pending++;
+        pendingStudents.push({
+          id: docSnap.id,
+          data: student
+        });
+      } else if (student.status === "confirmed") {
+        confirmed++;
+      } else if (student.status === "rejected") {
+        rejected++;
+      }
+    });
+
+    pendingCount.textContent = pending;
+    confirmedCount.textContent = confirmed;
+    rejectedCount.textContent = rejected;
+
+    if (pendingStudents.length === 0) {
+      showEmptyState(
+        pendingApplications,
+        "No pending applications right now."
+      );
+    } else {
+      pendingStudents.sort((a, b) => {
+        const timeA = a.data.createdAt?.seconds || 0;
+        const timeB = b.data.createdAt?.seconds || 0;
+        return timeB - timeA;
+      });
+
+      pendingStudents.forEach((item) => {
+        createApplicationCard(item.id, item.data);
+      });
+    }
+
+    adminMessage.textContent =
+      "Application data loaded successfully.";
+
+  } catch (error) {
+    console.error("Application Loading Error:", error);
+
+    adminMessage.textContent =
+      "Could not load applications: " + error.message;
+
+    showEmptyState(
+      pendingApplications,
+      "Application loading failed."
+    );
+
+  } finally {
+    refreshButton.disabled = false;
+  }
+}
+
+// CREATE PENDING APPLICATION CARD
+function createApplicationCard(id, student) {
+  const card = document.createElement("div");
+  card.className = "application-card";
+
+  const top = document.createElement("div");
+  top.className = "application-top";
+
+  const name = document.createElement("h3");
+  name.textContent = student.fullName || "Unnamed Student";
+
+  const status = document.createElement("span");
+  status.className = "status";
+  status.textContent = "PENDING";
+
+  top.append(name, status);
+  card.appendChild(top);
+
+  addRow(card, "Registration ID", id);
+  addRow(card, "Student Name", student.fullName);
+  addRow(card, "Guardian Name", student.guardianName);
+  addRow(card, "Guardian Mobile", student.guardianPhone);
+  addRow(card, "School", student.school);
+  addRow(card, "Class", student.className);
+  addRow(card, "District", student.district);
+  addRow(card, "Event", "ASTRAVION Science Olympiad 2026");
+
+  const paymentBox = document.createElement("div");
+  paymentBox.className = "payment-box";
+
+  const paymentHeading = document.createElement("h4");
+  paymentHeading.textContent = "Payment Verification Details";
+  paymentBox.appendChild(paymentHeading);
+
+  addRow(paymentBox, "Payment Method", student.paymentMethod);
+  addRow(paymentBox, "Registration Fee", "৳" + (student.registrationFee ?? 100));
+  addRow(paymentBox, "Sender Mobile", student.senderPhone);
+  addRow(paymentBox, "Transaction ID", student.transactionId);
+
+  card.appendChild(paymentBox);
+
+  const note = document.createElement("p");
+  note.className = "subtitle";
+  note.textContent =
+    "Verify this transaction in your bKash or Nagad account before approval.";
+  card.appendChild(note);
+
+  pendingApplications.appendChild(card);
+}
 
 // STUDENT SEARCH
 searchButton.addEventListener("click", searchStudent);
@@ -99,7 +235,7 @@ async function searchStudent() {
 
   try {
     const studentsQuery = query(
-      collection(db, "participants"),
+      participantsRef,
       where("guardianPhone", "==", phone)
     );
 
@@ -114,46 +250,33 @@ async function searchStudent() {
     searchMessage.textContent =
       snapshot.size + " student(s) found.";
 
-    snapshot.forEach((documentSnapshot) => {
-      const student = documentSnapshot.data();
+    snapshot.forEach((docSnap) => {
+      const student = docSnap.data();
 
       const profile = document.createElement("div");
-      profile.className = "student-profile";
+      profile.className = "application-card";
 
-      const roll = document.createElement("div");
-      roll.className = "roll";
-      roll.textContent =
-        "ROLL NO: " + (student.rollNumber || "Not assigned");
+      const heading = document.createElement("h3");
+      heading.textContent = student.fullName || "Student";
+      profile.appendChild(heading);
 
-      profile.appendChild(roll);
-
-      addRow(profile, "Registration ID", documentSnapshot.id);
+      addRow(profile, "Registration ID", docSnap.id);
       addRow(profile, "Student Name", student.fullName);
-      addRow(profile, "Student Mobile", student.phone);
       addRow(profile, "Guardian Name", student.guardianName);
       addRow(profile, "Guardian Mobile", student.guardianPhone);
       addRow(profile, "School", student.school);
       addRow(profile, "Class", student.className);
       addRow(profile, "District", student.district);
+      addRow(profile, "Status", student.status);
+      addRow(profile, "Roll Number", student.rollNumber);
 
-      const printButton = document.createElement("button");
-      printButton.textContent = "Print Admit Card";
-      printButton.style.width = "100%";
-      printButton.style.marginTop = "15px";
-
-      printButton.addEventListener("click", () => {
-        printAdmitCard(student, documentSnapshot.id);
-      });
-
-      profile.appendChild(printButton);
       studentProfiles.appendChild(profile);
     });
 
     resultSection.style.display = "block";
 
   } catch (error) {
-    console.error(error);
-
+    console.error("Search Error:", error);
     searchMessage.textContent =
       "Search failed: " + error.message;
 
@@ -171,440 +294,25 @@ function addRow(container, label, value) {
   heading.textContent = label;
 
   const content = document.createElement("span");
-  content.textContent = value || "Not provided";
+  content.textContent =
+    value === undefined || value === null || value === ""
+      ? "Not provided"
+      : String(value);
 
-  row.appendChild(heading);
-  row.appendChild(content);
-
+  row.append(heading, content);
   container.appendChild(row);
 }
 
-// HTML ESCAPE
-function escapeHTML(value) {
-  return String(value || "").replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
+// EMPTY STATE
+function showEmptyState(container, message) {
+  const empty = document.createElement("div");
+  empty.className = "empty-state";
+  empty.textContent = message;
+  container.appendChild(empty);
 }
 
-// PROFESSIONAL ASTRAVION ADMIT CARD
-function printAdmitCard(student, registrationId) {
-  const printWindow = window.open("", "_blank");
-
-  if (!printWindow) {
-    alert("Please allow pop-ups to print the Admit Card.");
-    return;
-  }
-
-  const rollNumber = escapeHTML(
-    student.rollNumber || "Not assigned"
-  );
-
-  const studentName = escapeHTML(student.fullName);
-  const school = escapeHTML(student.school);
-  const className = escapeHTML(student.className);
-  const district = escapeHTML(student.district);
-  const safeRegistrationId = escapeHTML(registrationId);
-
-  printWindow.document.write(`
-    <!DOCTYPE html>
-    <html lang="en">
-
-    <head>
-      <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-      <title>SCIQORA | ASTRAVION Admit Card</title>
-
-      <style>
-        @page {
-          size: 5.5in 8.5in;
-          margin: 0;
-        }
-
-        * {
-          box-sizing: border-box;
-        }
-
-        body {
-          margin: 0;
-          padding: 20px;
-          background: #e5e7eb;
-          font-family: Arial, Helvetica, sans-serif;
-          color: #172554;
-        }
-
-        .card {
-          width: 5.5in;
-          height: 8.5in;
-          margin: auto;
-          padding: 13px;
-          background: #ffffff;
-          position: relative;
-          overflow: hidden;
-          border: 3px solid #172554;
-        }
-
-        .inner {
-          height: 100%;
-          border: 1px solid #c59b45;
-          padding: 19px;
-          position: relative;
-        }
-
-        .top-line {
-          height: 7px;
-          background: linear-gradient(
-            90deg,
-            #172554,
-            #c59b45,
-            #172554
-          );
-          margin-bottom: 17px;
-        }
-
-        .brand {
-          text-align: center;
-        }
-
-        .logo {
-          width: 76px;
-          height: 76px;
-          margin: 0 auto 8px;
-          display: block;
-        }
-
-        .brand-small {
-          font-size: 11px;
-          letter-spacing: 3px;
-          color: #a17a2f;
-          font-weight: bold;
-          margin: 0 0 7px;
-        }
-
-        .brand h1 {
-          font-size: 25px;
-          line-height: 1.2;
-          margin: 0;
-          color: #172554;
-          letter-spacing: 2px;
-        }
-
-        .brand h2 {
-          font-size: 16px;
-          margin: 6px 0;
-          color: #334155;
-          font-weight: 600;
-        }
-
-        .year {
-          font-size: 12px;
-          color: #64748b;
-          letter-spacing: 2px;
-          margin-top: 7px;
-        }
-
-        .admit-label {
-          margin: 20px 0;
-          padding: 11px;
-          background: #172554;
-          color: #ffffff;
-          text-align: center;
-          font-size: 19px;
-          font-weight: bold;
-          letter-spacing: 4px;
-          border-bottom: 4px solid #c59b45;
-        }
-
-        .roll-box {
-          border: 2px solid #c59b45;
-          background: #fffdf7;
-          text-align: center;
-          padding: 13px 8px;
-          margin-bottom: 20px;
-        }
-
-        .roll-label {
-          font-size: 10px;
-          color: #64748b;
-          letter-spacing: 3px;
-          font-weight: bold;
-          margin-bottom: 7px;
-        }
-
-        .roll-number {
-          font-size: 20px;
-          color: #172554;
-          font-weight: bold;
-          letter-spacing: 1px;
-          overflow-wrap: anywhere;
-        }
-
-        .section-title {
-          font-size: 12px;
-          color: #a17a2f;
-          font-weight: bold;
-          letter-spacing: 2px;
-          border-bottom: 1px solid #d6c08e;
-          padding-bottom: 7px;
-          margin-bottom: 12px;
-        }
-
-        .details {
-          margin-top: 5px;
-        }
-
-        .detail-row {
-          display: flex;
-          align-items: flex-start;
-          border-bottom: 1px solid #e2e8f0;
-          padding: 11px 2px;
-          font-size: 12px;
-          line-height: 1.5;
-        }
-
-        .detail-label {
-          width: 38%;
-          flex-shrink: 0;
-          color: #64748b;
-          font-weight: bold;
-        }
-
-        .detail-value {
-          width: 62%;
-          color: #172554;
-          font-weight: bold;
-          overflow-wrap: anywhere;
-        }
-
-        .registration {
-          margin-top: 17px;
-          padding: 11px;
-          background: #f8fafc;
-          border-left: 4px solid #c59b45;
-        }
-
-        .registration-label {
-          font-size: 10px;
-          color: #64748b;
-          margin-bottom: 5px;
-          letter-spacing: 1px;
-        }
-
-        .registration-value {
-          font-size: 11px;
-          font-weight: bold;
-          color: #172554;
-          overflow-wrap: anywhere;
-        }
-
-        .notice {
-          margin-top: 18px;
-          padding: 10px;
-          background: #f8fafc;
-          border: 1px dashed #cbd5e1;
-          font-size: 10px;
-          line-height: 1.6;
-          color: #475569;
-          text-align: center;
-        }
-
-        .signature-area {
-          display: flex;
-          justify-content: space-between;
-          align-items: flex-end;
-          margin-top: 40px;
-          gap: 25px;
-        }
-
-        .signature {
-          width: 45%;
-          text-align: center;
-          font-size: 10px;
-          color: #475569;
-          border-top: 1px solid #64748b;
-          padding-top: 7px;
-        }
-
-        .footer {
-          position: absolute;
-          bottom: 13px;
-          left: 19px;
-          right: 19px;
-          text-align: center;
-          border-top: 1px solid #d6c08e;
-          padding-top: 9px;
-          font-size: 9px;
-          color: #64748b;
-          letter-spacing: 1px;
-        }
-
-        .gold-dot {
-          color: #c59b45;
-        }
-
-        @media print {
-          body {
-            padding: 0;
-            background: #ffffff;
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
-          }
-
-          .card {
-            margin: 0;
-            box-shadow: none;
-          }
-        }
-      </style>
-    </head>
-
-    <body>
-
-      <div class="card">
-        <div class="inner">
-
-          <div class="top-line"></div>
-
-          <div class="brand">
-
-            <svg class="logo"
-              viewBox="0 0 100 100"
-              xmlns="http://www.w3.org/2000/svg">
-
-              <circle cx="50" cy="50" r="45"
-                fill="#172554"/>
-
-              <circle cx="50" cy="50" r="39"
-                fill="none"
-                stroke="#c59b45"
-                stroke-width="2"/>
-
-              <ellipse cx="50" cy="50"
-                rx="30" ry="12"
-                fill="none"
-                stroke="#ffffff"
-                stroke-width="3"/>
-
-              <ellipse cx="50" cy="50"
-                rx="30" ry="12"
-                fill="none"
-                stroke="#ffffff"
-                stroke-width="3"
-                transform="rotate(60 50 50)"/>
-
-              <ellipse cx="50" cy="50"
-                rx="30" ry="12"
-                fill="none"
-                stroke="#ffffff"
-                stroke-width="3"
-                transform="rotate(120 50 50)"/>
-
-              <circle cx="50" cy="50" r="5"
-                fill="#c59b45"/>
-
-              <circle cx="50" cy="20" r="3"
-                fill="#c59b45"/>
-
-            </svg>
-
-            <p class="brand-small">SCIQORA PRESENTS</p>
-
-            <h1>ASTRAVION</h1>
-
-            <h2>Science Olympiad</h2>
-
-            <div class="year">2026 EDITION</div>
-
-          </div>
-
-          <div class="admit-label">
-            ADMIT CARD
-          </div>
-
-          <div class="roll-box">
-            <div class="roll-label">OFFICIAL ROLL NUMBER</div>
-            <div class="roll-number">${rollNumber}</div>
-          </div>
-
-          <div class="section-title">
-            PARTICIPANT INFORMATION
-          </div>
-
-          <div class="details">
-
-            <div class="detail-row">
-              <div class="detail-label">Student Name</div>
-              <div class="detail-value">${studentName}</div>
-            </div>
-
-            <div class="detail-row">
-              <div class="detail-label">School / Institution</div>
-              <div class="detail-value">${school}</div>
-            </div>
-
-            <div class="detail-row">
-              <div class="detail-label">Class</div>
-              <div class="detail-value">${className}</div>
-            </div>
-
-            <div class="detail-row">
-              <div class="detail-label">District</div>
-              <div class="detail-value">${district}</div>
-            </div>
-
-          </div>
-
-          <div class="registration">
-            <div class="registration-label">
-              REGISTRATION ID
-            </div>
-
-            <div class="registration-value">
-              ${safeRegistrationId}
-            </div>
-          </div>
-
-          <div class="notice">
-            This Admit Card is issued for the
-            ASTRAVION Science Olympiad 2026.
-            Please bring this card during the examination.
-          </div>
-
-          <div class="signature-area">
-            <div class="signature">
-              Participant's Signature
-            </div>
-
-            <div class="signature">
-              Authorized Signature
-            </div>
-          </div>
-
-          <div class="footer">
-            <span class="gold-dot">◆</span>
-            SCIQORA · ASTRAVION SCIENCE OLYMPIAD
-            <span class="gold-dot">◆</span>
-          </div>
-
-        </div>
-      </div>
-
-      <script>
-        window.onload = function() {
-          window.print();
-        };
-      <\/script>
-
-    </body>
-    </html>
-  `);
-
-  printWindow.document.close();
-}
+// REFRESH
+refreshButton.addEventListener("click", loadApplications);
 
 // ADMIN LOGOUT
 logoutButton.addEventListener("click", async () => {
@@ -615,9 +323,11 @@ logoutButton.addEventListener("click", async () => {
     guardianSearch.value = "";
 
     studentProfiles.replaceChildren();
-    resultSection.style.display = "none";
+    pendingApplications.replaceChildren();
 
+    resultSection.style.display = "none";
     searchMessage.textContent = "";
+    adminMessage.textContent = "";
     loginMessage.textContent = "";
 
   } catch (error) {
