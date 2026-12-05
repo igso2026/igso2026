@@ -5,14 +5,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SCIQORA | Student Portal</title>
+
   <style>
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       font-family: Arial, sans-serif;
       background: #f3f6fb;
       color: #172554;
     }
+
     header {
       background: linear-gradient(135deg, #07152f, #142b50);
       color: white;
@@ -20,43 +23,59 @@
       padding: 35px 15px;
       border-bottom: 4px solid #d6ad55;
     }
+
     .brand {
-      font-size: 30px;
+      font-size: 32px;
       font-weight: 800;
       letter-spacing: 3px;
     }
+
     .brand span { color: #e5bd69; }
-    header p { color: #cbd5e1; margin-bottom: 0; }
+
+    header p { color: #cbd5e1; margin: 8px 0 0; }
+
     .container {
-      max-width: 480px;
-      margin: 45px auto;
+      max-width: 520px;
+      margin: 40px auto;
       padding: 15px;
     }
+
     .panel {
       background: white;
       padding: 28px;
-      border-radius: 15px;
+      border-radius: 16px;
       box-shadow: 0 8px 28px #0f172a0c;
       border: 1px solid #e5eaf2;
     }
+
     h2 { margin-top: 0; }
+
     .subtitle {
       color: #64748b;
       font-size: 14px;
-      line-height: 1.6;
+      line-height: 1.7;
     }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: bold;
+      margin-top: 17px;
+    }
+
     input {
       width: 100%;
       padding: 15px;
-      margin: 10px 0;
+      margin-top: 8px;
       border: 1px solid #cbd5e1;
       border-radius: 9px;
       font-size: 15px;
     }
+
     button {
       width: 100%;
       padding: 15px;
-      margin-top: 12px;
+      margin-top: 22px;
       border: none;
       border-radius: 9px;
       background: #10264a;
@@ -65,11 +84,35 @@
       font-weight: bold;
       cursor: pointer;
     }
+
     button:hover { background: #1d3d6b; }
+
     #loginMessage {
       font-size: 14px;
       overflow-wrap: anywhere;
+      line-height: 1.6;
     }
+
+    #studentDashboard {
+      display: none;
+      margin-top: 22px;
+    }
+
+    .info {
+      padding: 13px;
+      margin: 9px 0;
+      background: #f3f6fb;
+      border-radius: 9px;
+      font-size: 14px;
+    }
+
+    .status {
+      font-weight: bold;
+      color: #b7791f;
+    }
+
+    .hidden { display: none; }
+
     footer {
       text-align: center;
       color: #94a3b8;
@@ -78,47 +121,106 @@
     }
   </style>
 </head>
+
 <body>
 
 <header>
   <div class="brand">SCI<span>QORA</span></div>
-  <p>ASTRAVION Science Olympiad</p>
+  <p>ASTRAVION Science Olympiad 2026</p>
   <p>Student Portal</p>
 </header>
 
 <main class="container">
+
   <section class="panel">
+
     <h2>Student Login</h2>
+
     <p class="subtitle">
       Welcome to SCIQORA Student Portal.
-      Login using your Guardian Mobile Number and Roll Number.
+      Enter your Guardian Mobile Number and Registration ID
+      to check your application.
     </p>
 
     <form id="studentLoginForm">
+
+      <label for="guardianPhone">
+        Guardian Mobile Number
+      </label>
+
       <input
         type="tel"
         id="guardianPhone"
-        placeholder="Guardian Mobile Number"
+        placeholder="01XXXXXXXXX"
+        maxlength="11"
         required
       >
+
+      <label for="registrationId">
+        Registration ID
+      </label>
 
       <input
         type="text"
-        id="rollNumber"
-        placeholder="Your Roll Number"
+        id="registrationId"
+        placeholder="Enter your Registration ID"
         required
       >
 
-      <button type="submit">Secure Login</button>
+      <button type="submit" id="loginButton">
+        Check Application Status →
+      </button>
+
     </form>
 
-    <p id="loginMessage"></p>
+    <p id="loginMessage" aria-live="polite"></p>
+
+    <div id="studentDashboard">
+
+      <h2>Student Dashboard</h2>
+
+      <div class="info">
+        Student Name: <strong id="studentName">-</strong>
+      </div>
+
+      <div class="info">
+        Registration ID: <strong id="studentRegId">-</strong>
+      </div>
+
+      <div class="info">
+        School: <strong id="studentSchool">-</strong>
+      </div>
+
+      <div class="info">
+        Class: <strong id="studentClass">-</strong>
+      </div>
+
+      <div class="info">
+        Application Status:
+        <span class="status" id="studentStatus">-</span>
+      </div>
+
+      <div class="info">
+        Payment Status: <strong id="paymentStatus">-</strong>
+      </div>
+
+      <div class="info">
+        Roll Number: <strong id="studentRoll">Not Assigned</strong>
+      </div>
+
+      <div id="admitCardArea"></div>
+
+    </div>
+
   </section>
+
 </main>
 
 <footer>
-  © 2026 SCIQORA · ASTRAVION Science Olympiad
+  © 2026 SCIQORA · Explore. Learn. Discover.
 </footer>
+
+<script type="module" src="./student.js"></script>
 
 </body>
 </html>
