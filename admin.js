@@ -9,17 +9,20 @@ import {
 
 import {
   collection,
-  getDocs,
-  query,
-  where
+  getDocs
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-const ADMIN_UID = "g7pxT6qalAOzmuGxEI4PJXfOR012";
+// ADMIN UID
+const ADMIN_UID = "nwkB9X0wRNTgUe1Tsl8lVSaDKxv2";
 
+// HTML ELEMENTS
 const loginSection = document.getElementById("loginSection");
 const dashboardSection = document.getElementById("dashboardSection");
 const loginForm = document.getElementById("loginForm");
 const loginMessage = document.getElementById("loginMessage");
+
+const adminEmail = document.getElementById("adminEmail");
+const adminPassword = document.getElementById("adminPassword");
 
 const pendingApplications = document.getElementById("pendingApplications");
 const pendingCount = document.getElementById("pendingCount");
@@ -37,9 +40,33 @@ const studentProfiles = document.getElementById("studentProfiles");
 
 const logoutButton = document.getElementById("logoutButton");
 
-let currentApplications = [];
+// LOGIN
+loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
 
-// AUTH STATE
+  loginMessage.textContent = "Logging in...";
+
+  try {
+    const result = await signInWithEmailAndPassword(
+      auth,
+      adminEmail.value.trim(),
+      adminPassword.value
+    );
+
+    if (result.user.uid !== ADMIN_UID) {
+      await signOut(auth);
+      loginMessage.textContent = "Access denied. Not an authorized admin.";
+      return;
+    }
+
+    loginMessage.textContent = "";
+  } catch (error) {
+    console.error(error);
+    loginMessage.textContent = "Login failed: " + error.message;
+  }
+});
+
+// AUTH CHECK
 onAuthStateChanged(auth, async (user) => {
   if (user && user.uid === ADMIN_UID) {
     loginSection.style.display = "none";
@@ -48,239 +75,130 @@ onAuthStateChanged(auth, async (user) => {
   } else {
     loginSection.style.display = "block";
     dashboardSection.style.display = "none";
-    resultSection.style.display = "none";
-  }
-});
-
-// ADMIN LOGIN
-loginForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-
-  const button = loginForm.querySelector('button[type="submit"]');
-  button.disabled = true;
-  loginMessage.textContent = "Logging in...";
-
-  const email = document.getElementById("adminEmail").value.trim();
-  const password = document.getElementById("adminPassword").value;
-
-  try {
-    const result = await signInWithEmailAndPassword(auth, email, password);
-
-    if (result.user.uid !== ADMIN_UID) {
-      await signOut(auth);
-      throw new Error("This account is not authorized as Admin.");
-    }
-
-    loginMessage.textContent = "Login successful!";
-
-  } catch (error) {
-    loginMessage.textContent = error.message;
-  } finally {
-    button.disabled = false;
   }
 });
 
 // LOAD APPLICATIONS
-refreshButton.addEventListener("click", loadApplications);
-
 async function loadApplications() {
-  pendingApplications.replaceChildren();
-  adminMessage.textContent = "Loading applications...";
-
-  refreshButton.disabled = true;
+  pendingApplications.innerHTML = "<p>Loading applications...</p>";
+  adminMessage.textContent = "";
 
   try {
     const snapshot = await getDocs(collection(db, "participants"));
 
-    currentApplications = snapshot.docs.map((item) => ({
-      id: item.id,
-      ...item.data()
-    }));
+    let pending = 0;
+    let confirmed = 0;
+    let rejected = 0;
 
-    const pending = currentApplications.filter(
-      (item) => item.status === "pending"
-    );
+    pendingApplications.innerHTML = "";
 
-    const confirmed = currentApplications.filter(
-      (item) => item.status === "confirmed"
-    );
+    snapshot.forEach((documentSnapshot) => {
+      const student = documentSnapshot.data();
+      const id = documentSnapshot.id;
 
-    const rejected = currentApplications.filter(
-      (item) => item.status === "rejected"
-    );
+      if (student.status === "pending") {
+        pending++;
 
-    pendingCount.textContent = pending.length;
-    confirmedCount.textContent = confirmed.length;
-    rejectedCount.textContent = rejected.length;
+        const card = document.createElement("div");
+        card.className = "application-card";
 
-    if (pending.length === 0) {
-      showEmpty("No pending applications right now.");
-    } else {
-      pending.forEach(renderApplication);
+        const heading = document.createElement("h3");
+        heading.textContent = student.fullName || "Unknown Student";
+
+        const details = document.createElement("p");
+        details.textContent =
+          `Registration ID: ${student.registrationId || id}
+School: ${student.school || ""}
+Class: ${student.className || ""}
+District: ${student.district || ""}
+Guardian: ${student.guardianName || ""}
+Guardian Mobile: ${student.guardianPhone || ""}
+Payment Method: ${student.paymentMethod || ""}
+Sender Mobile: ${student.senderPhone || ""}
+Transaction ID: ${student.transactionId || ""}
+Status: ${student.status}`;
+
+        card.append(heading, details);
+        pendingApplications.appendChild(card);
+      }
+
+      if (student.status === "confirmed") confirmed++;
+      if (student.status === "rejected") rejected++;
+    });
+
+    pendingCount.textContent = pending;
+    confirmedCount.textContent = confirmed;
+    rejectedCount.textContent = rejected;
+
+    if (pending === 0) {
+      pendingApplications.innerHTML = "<p>No pending applications.</p>";
     }
-
-    adminMessage.textContent =
-      "Applications loaded successfully.";
 
   } catch (error) {
     console.error(error);
-    adminMessage.textContent =
-      "Could not load applications: " + error.message;
-  } finally {
-    refreshButton.disabled = false;
+    pendingApplications.innerHTML = "";
+    adminMessage.textContent = "Error loading applications: " + error.message;
   }
 }
 
-// RENDER PENDING APPLICATION
-function renderApplication(student) {
-  const card = document.createElement("article");
-  card.className = "application-card";
+// REFRESH
+refreshButton.addEventListener("click", loadApplications);
 
-  const top = document.createElement("div");
-  top.className = "application-top";
-
-  const name = document.createElement("h3");
-  name.textContent = student.fullName || "Unnamed Student";
-
-  const status = document.createElement("span");
-  status.className = "status";
-  status.textContent = "PENDING";
-
-  top.append(name, status);
-  card.appendChild(top);
-
-  addRow(card, "Registration ID", student.registrationId || student.id);
-  addRow(card, "Student Name", student.fullName);
-  addRow(card, "Guardian Name", student.guardianName);
-  addRow(card, "Guardian Mobile", student.guardianPhone);
-  addRow(card, "School", student.school);
-  addRow(card, "Class", student.className);
-  addRow(card, "District", student.district);
-  addRow(card, "Email", student.email);
-
-  const payment = document.createElement("div");
-  payment.className = "payment-box";
-
-  const heading = document.createElement("h4");
-  heading.textContent = "Payment Verification";
-
-  payment.appendChild(heading);
-
-  addRow(payment, "Payment Method", student.paymentMethod);
-  addRow(payment, "Sender Mobile", student.senderPhone);
-  addRow(payment, "Transaction ID", student.transactionId);
-  addRow(payment, "Registration Fee", "৳" + (student.registrationFee ?? 100));
-
-  card.appendChild(payment);
-
-  pendingApplications.appendChild(card);
-}
-
-// EMPTY STATE
-function showEmpty(message) {
-  const box = document.createElement("div");
-  box.className = "empty-state";
-  box.textContent = message;
-  pendingApplications.appendChild(box);
-}
-
-// PROFILE ROW
-function addRow(container, label, value) {
-  const row = document.createElement("div");
-  row.className = "profile-row";
-
-  const heading = document.createElement("strong");
-  heading.textContent = label;
-
-  const content = document.createElement("span");
-  content.textContent =
-    value === undefined || value === null || value === ""
-      ? "Not provided"
-      : String(value);
-
-  row.append(heading, content);
-  container.appendChild(row);
-}
-
-// STUDENT SEARCH
-searchButton.addEventListener("click", searchStudent);
-
-guardianSearch.addEventListener("keydown", (event) => {
-  if (event.key === "Enter") {
-    event.preventDefault();
-    searchStudent();
-  }
-});
-
-async function searchStudent() {
+// SEARCH BY GUARDIAN MOBILE
+searchButton.addEventListener("click", async () => {
   const phone = guardianSearch.value.trim();
 
-  studentProfiles.replaceChildren();
-  resultSection.style.display = "none";
-
   if (!phone) {
-    searchMessage.textContent = "Enter Guardian Mobile Number.";
+    searchMessage.textContent = "Enter guardian mobile number.";
     return;
   }
 
-  searchButton.disabled = true;
   searchMessage.textContent = "Searching...";
+  studentProfiles.innerHTML = "";
+  resultSection.style.display = "block";
 
   try {
-    const studentsQuery = query(
-      collection(db, "participants"),
-      where("guardianPhone", "==", phone)
-    );
+    const snapshot = await getDocs(collection(db, "participants"));
 
-    const snapshot = await getDocs(studentsQuery);
-
-    if (snapshot.empty) {
-      searchMessage.textContent = "No student found.";
-      return;
-    }
+    let found = false;
 
     snapshot.forEach((documentSnapshot) => {
       const student = documentSnapshot.data();
 
-      const profile = document.createElement("div");
-      profile.className = "application-card";
+      if (student.guardianPhone === phone) {
+        found = true;
 
-      addRow(profile, "Registration ID", documentSnapshot.id);
-      addRow(profile, "Student Name", student.fullName);
-      addRow(profile, "Guardian Name", student.guardianName);
-      addRow(profile, "Guardian Mobile", student.guardianPhone);
-      addRow(profile, "School", student.school);
-      addRow(profile, "Class", student.className);
-      addRow(profile, "District", student.district);
-      addRow(profile, "Status", student.status);
-      addRow(profile, "Roll Number", student.rollNumber);
+        const card = document.createElement("div");
+        card.className = "student-profile";
 
-      studentProfiles.appendChild(profile);
+        const heading = document.createElement("h3");
+        heading.textContent = student.fullName || "Unknown Student";
+
+        const details = document.createElement("p");
+        details.textContent =
+          `Registration ID: ${student.registrationId || documentSnapshot.id}
+Guardian Mobile: ${student.guardianPhone || ""}
+School: ${student.school || ""}
+Class: ${student.className || ""}
+Status: ${student.status || ""}
+Roll Number: ${student.rollNumber || "Not assigned"}`;
+
+        card.append(heading, details);
+        studentProfiles.appendChild(card);
+      }
     });
 
-    resultSection.style.display = "block";
-    searchMessage.textContent = snapshot.size + " student(s) found.";
+    searchMessage.textContent = found
+      ? "Student found."
+      : "No student found with this guardian number.";
 
   } catch (error) {
     console.error(error);
     searchMessage.textContent = "Search failed: " + error.message;
-  } finally {
-    searchButton.disabled = false;
   }
-}
+});
 
 // LOGOUT
 logoutButton.addEventListener("click", async () => {
-  try {
-    await signOut(auth);
-    loginForm.reset();
-    guardianSearch.value = "";
-    studentProfiles.replaceChildren();
-    pendingApplications.replaceChildren();
-    resultSection.style.display = "none";
-    searchMessage.textContent = "";
-    loginMessage.textContent = "";
-  } catch (error) {
-    alert("Logout failed: " + error.message);
-  }
+  await signOut(auth);
 });
