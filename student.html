@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCIQORA | Student Portal</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f6fb;
+      color: #172554;
+    }
+    header {
+      background: linear-gradient(135deg, #07152f, #142b50);
+      color: white;
+      text-align: center;
+      padding: 35px 15px;
+      border-bottom: 4px solid #d6ad55;
+    }
+    .brand {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: 3px;
+    }
+    .brand span { color: #e5bd69; }
+    header p { color: #cbd5e1; margin-bottom: 0; }
+    .container {
+      max-width: 480px;
+      margin: 45px auto;
+      padding: 15px;
+    }
+    .panel {
+      background: white;
+      padding: 28px;
+      border-radius: 15px;
+      box-shadow: 0 8px 28px #0f172a0c;
+      border: 1px solid #e5eaf2;
+    }
+    h2 { margin-top: 0; }
+    .subtitle {
+      color: #64748b;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    input {
+      width: 100%;
+      padding: 15px;
+      margin: 10px 0;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 15px;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 12px;
+      border: none;
+      border-radius: 9px;
+      background: #10264a;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: #1d3d6b; }
+    #loginMessage {
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+    footer {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 12px;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">SCI<span>QORA</span></div>
+  <p>ASTRAVION Science Olympiad</p>
+  <p>Student Portal</p>
+</header>
+
+<main class="container">
+  <section class="panel">
+    <h2>Student Login</h2>
+    <p class="subtitle">
+      Welcome to SCIQORA Student Portal.
+      Login using your Guardian Mobile Number and Roll Number.
+    </p>
+
+    <form id="studentLoginForm">
+      <input
+        type="tel"
+        id="guardianPhone"
+        placeholder="Guardian Mobile Number"
+        required
+      >
+
+      <input
+        type="text"
+        id="rollNumber"
+        placeholder="Your Roll Number"
+        required
+      >
+
+      <button type="submit">Secure Login</button>
+    </form>
+
+    <p id="loginMessage"></p>
+  </section>
+</main>
+
+<footer>
+  © 2026 SCIQORA · ASTRAVION Science Olympiad
+</footer>
+
+</body>
+</html>
