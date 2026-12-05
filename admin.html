@@ -4,69 +4,196 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Dashboard - Science Olympiad</title>
+  <title>IGSO 2026 | Admin</title>
   <link rel="stylesheet" href="style.css">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #172554;
+    }
+
+    header {
+      background: #172554;
+      color: white;
+      padding: 25px 15px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+    }
+
+    .container {
+      max-width: 650px;
+      margin: 35px auto;
+      padding: 15px;
+    }
+
+    .panel {
+      background: white;
+      padding: 25px;
+      border-radius: 14px;
+      box-shadow: 0 5px 20px #00000010;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      margin: 10px 0;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      box-sizing: border-box;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 13px 18px;
+      border: none;
+      border-radius: 8px;
+      background: #1d4ed8;
+      color: white;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    button:hover {
+      background: #1e40af;
+    }
+
+    .logout {
+      background: #dc2626;
+    }
+
+    .search-button {
+      width: 100%;
+    }
+
+    .profile-row {
+      padding: 13px 0;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .profile-row strong {
+      color: #475569;
+    }
+
+    .profile-row span {
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    #resultSection, #dashboardSection {
+      display: none;
+    }
+
+    .student-profile {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 15px;
+      margin-top: 15px;
+    }
+
+    .roll {
+      background: #dbeafe;
+      padding: 14px;
+      text-align: center;
+      border-radius: 8px;
+      font-size: 19px;
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+
+    #adminMessage, #searchMessage {
+      color: #475569;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 480px) {
+      .panel {
+        padding: 17px;
+      }
+
+      .profile-row {
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .profile-row span {
+        text-align: left;
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-  <header>
-    <h1>Science Olympiad</h1>
-    <p>Admin Dashboard</p>
-  </header>
+<header>
+  <h1>IGSO 2026</h1>
+  <p>Student Management System</p>
+</header>
 
-  <main class="admin-container">
+<main class="container">
 
-    <section id="loginSection">
-      <h2>Admin Login</h2>
+  <section id="loginSection" class="panel">
+    <h2>Admin Login</h2>
 
-      <form id="loginForm">
-        <input type="email" id="adminEmail"
-          placeholder="Admin Email" required>
+    <form id="loginForm">
+      <input type="email" id="adminEmail"
+        placeholder="Admin Email" required>
 
-        <input type="password" id="adminPassword"
-          placeholder="Admin Password" required>
+      <input type="password" id="adminPassword"
+        placeholder="Admin Password" required>
 
-        <button type="submit">Login</button>
-      </form>
+      <button type="submit">Login</button>
+    </form>
 
-      <p id="loginMessage"></p>
-    </section>
+    <p id="loginMessage"></p>
+  </section>
 
-    <section id="dashboardSection" hidden>
-      <h2>Participant Management</h2>
+  <section id="dashboardSection">
 
-      <button id="logoutButton">Logout</button>
+    <div class="panel">
+      <h2>Find Student</h2>
+
+      <p>Search using Guardian Mobile Number</p>
 
       <input
-        type="text"
-        id="searchInput"
-        placeholder="Search by name, roll or registration ID..."
+        type="tel"
+        id="guardianSearch"
+        placeholder="Enter Guardian Mobile Number"
+        autocomplete="off"
       >
 
-      <p id="adminMessage">Loading participants...</p>
+      <button class="search-button" id="searchButton">
+        Search Student
+      </button>
 
-      <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>Roll Number</th>
-              <th>Registration ID</th>
-              <th>Student Name</th>
-              <th>School</th>
-              <th>Class</th>
-              <th>Phone</th>
-              <th>Admit Card</th>
-            </tr>
-          </thead>
+      <p id="searchMessage"></p>
+    </div>
 
-          <tbody id="participantList"></tbody>
-        </table>
-      </div>
+    <section id="resultSection" class="panel">
+      <h2>Student Profile</h2>
+      <div id="studentProfiles"></div>
     </section>
 
-  </main>
+    <div class="panel">
+      <button class="logout" id="logoutButton">
+        Logout
+      </button>
+    </div>
 
-  <script type="module" src="admin.js"></script>
+  </section>
+
+</main>
+
+<script type="module" src="admin.js"></script>
 
 </body>
 </html>
