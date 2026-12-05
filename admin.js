@@ -25,6 +25,7 @@ const logoutButton = document.getElementById("logoutButton");
 
 let participants = [];
 
+// Admin login status
 onAuthStateChanged(auth, async (user) => {
   if (user && user.uid === ADMIN_UID) {
     loginSection.hidden = true;
@@ -36,6 +37,7 @@ onAuthStateChanged(auth, async (user) => {
   }
 });
 
+// Login
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -53,11 +55,13 @@ loginForm.addEventListener("submit", async (event) => {
     }
 
     loginMessage.textContent = "Login successful!";
+
   } catch (error) {
     loginMessage.textContent = error.message;
   }
 });
 
+// Load students
 async function loadParticipants() {
   adminMessage.textContent = "Loading participants...";
 
@@ -71,12 +75,16 @@ async function loadParticipants() {
 
     displayParticipants(participants);
 
-    adminMessage.textContent = "Total Participants: " + participants.length;
+    adminMessage.textContent =
+      "Total Participants: " + participants.length;
+
   } catch (error) {
-    adminMessage.textContent = "Could not load participants: " + error.message;
+    adminMessage.textContent =
+      "Could not load participants: " + error.message;
   }
 }
 
+// Display students
 function displayParticipants(list) {
   participantList.replaceChildren();
 
@@ -84,6 +92,7 @@ function displayParticipants(list) {
     const row = document.createElement("tr");
 
     const values = [
+      student.rollNumber || "Not assigned",
       student.registrationId,
       student.fullName,
       student.school,
@@ -101,7 +110,9 @@ function displayParticipants(list) {
     const printButton = document.createElement("button");
 
     printButton.textContent = "Print Admit";
-    printButton.addEventListener("click", () => printAdmitCard(student));
+    printButton.addEventListener("click", () => {
+      printAdmitCard(student);
+    });
 
     admitCell.appendChild(printButton);
     row.appendChild(admitCell);
@@ -110,6 +121,7 @@ function displayParticipants(list) {
   });
 }
 
+// Print Admit Card
 function printAdmitCard(student) {
   const printWindow = window.open("", "_blank");
 
@@ -122,55 +134,125 @@ function printAdmitCard(student) {
     <!DOCTYPE html>
     <html>
     <head>
-      <title>Admit Card</title>
+      <title>IGSO Admit Card</title>
+
       <style>
-        body {
-          font-family: Arial, sans-serif;
-          padding: 30px;
-          color: #111;
+        @page {
+          size: 5.5in 8.5in;
+          margin: 0;
         }
+
+        * {
+          box-sizing: border-box;
+        }
+
+        body {
+          margin: 0;
+          padding: 15px;
+          font-family: Arial, sans-serif;
+          color: #111827;
+        }
+
         .card {
-          max-width: 650px;
-          margin: 30px auto;
-          border: 3px solid #172554;
+          width: 5.5in;
+          min-height: 8.5in;
+          margin: auto;
           padding: 25px;
+          border: 4px solid #172554;
+          position: relative;
+        }
+
+        .header {
+          text-align: center;
+          border-bottom: 2px solid #172554;
+          padding-bottom: 15px;
+        }
+
+        .header h1 {
+          color: #172554;
+          font-size: 23px;
+          margin: 8px 0;
+        }
+
+        .header h2 {
+          margin: 8px 0;
+          font-size: 19px;
+        }
+
+        .roll {
+          margin-top: 20px;
+          padding: 12px;
+          background: #e0e7ff;
+          color: #172554;
+          font-size: 19px;
+          font-weight: bold;
           text-align: center;
         }
-        h1 { color: #172554; }
+
         .details {
-          text-align: left;
-          margin-top: 30px;
-          line-height: 2.2;
-          font-size: 17px;
+          margin-top: 25px;
+          line-height: 2.1;
+          font-size: 15px;
         }
+
+        .details p {
+          margin: 5px 0;
+          overflow-wrap: anywhere;
+        }
+
         .footer {
-          margin-top: 40px;
+          position: absolute;
+          bottom: 25px;
+          left: 25px;
+          right: 25px;
+          text-align: center;
           border-top: 1px solid #777;
           padding-top: 15px;
         }
+
         @media print {
-          body { padding: 0; }
-          .card { margin: 0 auto; }
+          body {
+            padding: 0;
+          }
+
+          .card {
+            margin: 0;
+          }
         }
       </style>
     </head>
+
     <body>
       <div class="card">
-        <h2>2nd International</h2>
-        <h1>General Science Olympiad</h1>
-        <h2>ADMIT CARD</h2>
+
+        <div class="header">
+          <p>IGSO 2026</p>
+          <h1>2nd International</h1>
+          <h1>General Science Olympiad</h1>
+          <h2>ADMIT CARD</h2>
+        </div>
+
+        <div class="roll">
+          ROLL NO: ${escapeHTML(student.rollNumber || "Not assigned")}
+        </div>
 
         <div class="details">
           <p><b>Student Name:</b> ${escapeHTML(student.fullName)}</p>
+
           <p><b>Registration ID:</b> ${escapeHTML(student.registrationId)}</p>
+
           <p><b>School:</b> ${escapeHTML(student.school)}</p>
+
           <p><b>Class:</b> ${escapeHTML(student.className)}</p>
+
+          <p><b>District:</b> ${escapeHTML(student.district)}</p>
         </div>
 
         <div class="footer">
           <p>Authorized Signature</p>
           <p>2nd International General Science Olympiad</p>
         </div>
+
       </div>
 
       <script>
@@ -185,6 +267,7 @@ function printAdmitCard(student) {
   printWindow.document.close();
 }
 
+// Protect printed information from HTML injection
 function escapeHTML(value) {
   return String(value || "").replace(/[&<>"']/g, (char) => ({
     "&": "&amp;",
@@ -195,19 +278,24 @@ function escapeHTML(value) {
   })[char]);
 }
 
+// Search students
 searchInput.addEventListener("input", () => {
   const search = searchInput.value.toLowerCase().trim();
 
   const filtered = participants.filter((student) =>
     (student.fullName || "").toLowerCase().includes(search) ||
     (student.registrationId || "").toLowerCase().includes(search) ||
+    (student.rollNumber || "").toLowerCase().includes(search) ||
     (student.school || "").toLowerCase().includes(search)
   );
 
   displayParticipants(filtered);
-  adminMessage.textContent = "Showing " + filtered.length + " participants";
+
+  adminMessage.textContent =
+    "Showing " + filtered.length + " participants";
 });
 
+// Logout
 logoutButton.addEventListener("click", async () => {
   await signOut(auth);
   loginForm.reset();
