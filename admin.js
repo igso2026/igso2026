@@ -68,13 +68,16 @@ const requiredElements = {
 for (const [name, element] of Object.entries(requiredElements)) {
   if (!element) {
     console.error("Missing HTML element:", name);
-    throw new Error("Admin HTML is missing: " + name);
   }
 }
 
-// AUTH CHECK
+if (Object.values(requiredElements).some(element => !element)) {
+  throw new Error("Admin HTML elements are missing. Check HTML IDs.");
+}
+
 let loadingApplications = false;
 
+// AUTH CHECK
 onAuthStateChanged(auth, async (user) => {
   if (user && user.uid === ADMIN_UID) {
     loginSection.style.display = "none";
@@ -136,7 +139,7 @@ function createCode(usedCodes = []) {
   return available[Math.floor(Math.random() * available.length)];
 }
 
-// APPROVE
+// APPROVE APPLICATION + STUDENT PORTAL SYNC
 async function approveApplication(studentId) {
   if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
     alert("Admin access required.");
@@ -169,6 +172,22 @@ async function approveApplication(studentId) {
         throw new Error("Invalid class.");
       }
 
+      if (!student.studentAccessId) {
+        throw new Error("Student Access Code missing.");
+      }
+
+      const accessRef = doc(
+        db,
+        "studentAccess",
+        student.studentAccessId
+      );
+
+      const accessSnap = await transaction.get(accessRef);
+
+      if (!accessSnap.exists()) {
+        throw new Error("Student access record not found.");
+      }
+
       const counterRef = doc(
         db,
         "rollCounters",
@@ -191,17 +210,26 @@ async function approveApplication(studentId) {
       const rollNumber =
         `AST-2026-C${className}-${code}${nextNumber}`;
 
+      // Update roll counter
       transaction.set(counterRef, {
         lastNumber: nextNumber,
         usedCodes: [...usedCodes, code],
         updatedAt: new Date()
       });
 
+      // Update main student record
       transaction.update(studentRef, {
         status: "confirmed",
         paymentStatus: "verified",
         rollNumber,
         approvedAt: new Date()
+      });
+
+      // Update Student Portal record
+      transaction.update(accessRef, {
+        status: "confirmed",
+        paymentStatus: "verified",
+        rollNumber
       });
     });
 
@@ -214,7 +242,7 @@ async function approveApplication(studentId) {
   }
 }
 
-// REJECT
+// REJECT APPLICATION + STUDENT PORTAL SYNC
 async function rejectApplication(studentId) {
   if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
     alert("Admin access required.");
@@ -235,14 +263,37 @@ async function rejectApplication(studentId) {
         throw new Error("Student not found.");
       }
 
-      if (studentSnap.data().status !== "pending") {
+      const student = studentSnap.data();
+
+      if (student.status !== "pending") {
         throw new Error("Application already processed.");
+      }
+
+      if (!student.studentAccessId) {
+        throw new Error("Student Access Code missing.");
+      }
+
+      const accessRef = doc(
+        db,
+        "studentAccess",
+        student.studentAccessId
+      );
+
+      const accessSnap = await transaction.get(accessRef);
+
+      if (!accessSnap.exists()) {
+        throw new Error("Student access record not found.");
       }
 
       transaction.update(studentRef, {
         status: "rejected",
         paymentStatus: "rejected",
         rejectedAt: new Date()
+      });
+
+      transaction.update(accessRef, {
+        status: "rejected",
+        paymentStatus: "rejected"
       });
     });
 
