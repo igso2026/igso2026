@@ -4,80 +4,740 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>2nd International General Science Olympiad</title>
+
+  <title>SCIQORA | ASTRAVION Science Olympiad 2026</title>
+
+  <meta name="description" content="SCIQORA - A science learning and Olympiad platform. Register for ASTRAVION Science Olympiad 2026.">
+
   <link rel="stylesheet" href="style.css">
+
+  <style>
+    :root {
+      --navy: #101c3b;
+      --navy-light: #1b2d56;
+      --gold: #d7ad57;
+      --gold-light: #f5dfaa;
+      --white: #ffffff;
+      --light: #f5f7fb;
+      --text: #172033;
+      --muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--light);
+      color: var(--text);
+    }
+
+    a {
+      text-decoration: none;
+    }
+
+    .sq-navbar {
+      background: var(--navy);
+      color: white;
+      padding: 17px 7%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      border-bottom: 2px solid var(--gold);
+    }
+
+    .sq-logo {
+      color: white;
+      font-size: 27px;
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
+
+    .sq-logo span {
+      color: var(--gold);
+    }
+
+    .sq-brand-sub {
+      font-size: 10px;
+      color: #cbd5e1;
+      letter-spacing: 2px;
+      margin-top: 3px;
+    }
+
+    .sq-nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .sq-nav a {
+      color: #e2e8f0;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .sq-nav a:hover {
+      color: var(--gold);
+    }
+
+    .sq-nav .sq-admin-link {
+      background: var(--gold);
+      color: var(--navy);
+      padding: 11px 17px;
+      border-radius: 7px;
+    }
+
+    .sq-hero {
+      min-height: 570px;
+      padding: 90px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: white;
+      background:
+        radial-gradient(circle at 50% 30%, #344a78 0%, transparent 45%),
+        linear-gradient(135deg, #0b1530, #1c315d 60%, #101c3b);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sq-hero::before {
+      content: "✦";
+      position: absolute;
+      top: 60px;
+      left: 12%;
+      color: var(--gold);
+      font-size: 35px;
+      opacity: .5;
+    }
+
+    .sq-hero::after {
+      content: "✧";
+      position: absolute;
+      bottom: 70px;
+      right: 12%;
+      color: var(--gold);
+      font-size: 55px;
+      opacity: .5;
+    }
+
+    .sq-hero-content {
+      max-width: 850px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .sq-tag {
+      color: var(--gold-light);
+      letter-spacing: 4px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 22px;
+    }
+
+    .sq-hero h1 {
+      font-size: clamp(38px, 7vw, 68px);
+      line-height: 1.08;
+      margin-bottom: 15px;
+      letter-spacing: 2px;
+    }
+
+    .sq-hero h1 span {
+      color: var(--gold);
+    }
+
+    .sq-event-name {
+      font-size: clamp(19px, 3vw, 27px);
+      color: #f1f5f9;
+      margin-bottom: 18px;
+      font-weight: 600;
+    }
+
+    .sq-subtitle {
+      color: #cbd5e1;
+      font-size: 16px;
+      line-height: 1.8;
+      max-width: 650px;
+      margin: 0 auto 30px;
+    }
+
+    .sq-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 13px;
+      flex-wrap: wrap;
+    }
+
+    .sq-btn {
+      display: inline-block;
+      padding: 14px 25px;
+      border-radius: 7px;
+      font-weight: bold;
+      font-size: 14px;
+      transition: .2s;
+    }
+
+    .sq-btn-gold {
+      background: var(--gold);
+      color: var(--navy);
+    }
+
+    .sq-btn-gold:hover {
+      background: var(--gold-light);
+      transform: translateY(-2px);
+    }
+
+    .sq-btn-outline {
+      border: 1px solid #cbd5e1;
+      color: white;
+    }
+
+    .sq-btn-outline:hover {
+      background: white;
+      color: var(--navy);
+    }
+
+    .sq-section {
+      padding: 75px 7%;
+    }
+
+    .sq-section-heading {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .sq-section-heading small {
+      color: #a47a2d;
+      font-weight: bold;
+      letter-spacing: 3px;
+    }
+
+    .sq-section-heading h2 {
+      color: var(--navy);
+      font-size: 32px;
+      margin: 12px 0;
+    }
+
+    .sq-section-heading p {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .sq-about {
+      background: white;
+    }
+
+    .sq-about-content {
+      max-width: 850px;
+      margin: auto;
+      text-align: center;
+      line-height: 1.9;
+      color: #475569;
+      font-size: 16px;
+    }
+
+    .sq-feature-grid {
+      max-width: 1100px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .sq-feature {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 13px;
+      padding: 27px 22px;
+      box-shadow: 0 7px 25px #0f172a08;
+      transition: .2s;
+    }
+
+    .sq-feature:hover {
+      transform: translateY(-5px);
+      border-color: var(--gold);
+    }
+
+    .sq-feature-icon {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: #fff6e4;
+      color: #9a702b;
+      font-size: 24px;
+      margin-bottom: 17px;
+    }
+
+    .sq-feature h3 {
+      color: var(--navy);
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .sq-feature p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .sq-registration {
+      background: #eaf0f9;
+    }
+
+    .sq-form-box {
+      max-width: 720px;
+      margin: auto;
+      padding: 35px;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 35px #0f172a12;
+      border-top: 4px solid var(--gold);
+    }
+
+    .sq-form-box h2 {
+      text-align: center;
+      color: var(--navy);
+      font-size: 27px;
+      margin-bottom: 9px;
+    }
+
+    .sq-form-description {
+      text-align: center;
+      color: var(--muted);
+      margin-bottom: 25px;
+      font-size: 14px;
+    }
+
+    #registrationForm {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    #registrationForm input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      outline: none;
+      font-size: 14px;
+      background: white;
+      color: var(--text);
+    }
+
+    #registrationForm input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px #d7ad5725;
+    }
+
+    #registrationForm button {
+      grid-column: 1 / -1;
+      padding: 15px;
+      border: none;
+      border-radius: 7px;
+      background: var(--navy);
+      color: white;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #registrationForm button:hover {
+      background: var(--navy-light);
+    }
+
+    #formMessage {
+      grid-column: 1 / -1;
+      text-align: center;
+      overflow-wrap: anywhere;
+      line-height: 1.6;
+    }
+
+    .sq-learning {
+      background: white;
+    }
+
+    .sq-learning-banner {
+      max-width: 950px;
+      margin: auto;
+      padding: 40px;
+      background: linear-gradient(120deg, var(--navy), #263f70);
+      color: white;
+      border-radius: 15px;
+      text-align: center;
+    }
+
+    .sq-learning-banner h2 {
+      color: var(--gold-light);
+      font-size: 27px;
+      margin-bottom: 13px;
+    }
+
+    .sq-learning-banner p {
+      color: #dbe4f1;
+      line-height: 1.8;
+      margin-bottom: 20px;
+    }
+
+    .sq-coming {
+      display: inline-block;
+      padding: 7px 14px;
+      border: 1px solid var(--gold);
+      border-radius: 30px;
+      color: var(--gold-light);
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .sq-footer {
+      padding: 35px 7%;
+      background: #0b142b;
+      color: #cbd5e1;
+      text-align: center;
+    }
+
+    .sq-footer strong {
+      display: block;
+      font-size: 23px;
+      color: var(--gold);
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+
+    .sq-footer p {
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .sq-footer-links {
+      margin: 17px 0;
+      display: flex;
+      justify-content: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+
+    .sq-footer-links a {
+      color: #e2e8f0;
+      font-size: 13px;
+    }
+
+    @media (max-width: 750px) {
+      .sq-navbar {
+        justify-content: center;
+        text-align: center;
+      }
+
+      .sq-nav {
+        justify-content: center;
+        gap: 15px;
+      }
+
+      .sq-feature-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .sq-section {
+        padding: 55px 5%;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .sq-nav {
+        gap: 12px;
+      }
+
+      .sq-nav a {
+        font-size: 12px;
+      }
+
+      .sq-feature-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sq-form-box {
+        padding: 22px 16px;
+      }
+
+      #registrationForm {
+        grid-template-columns: 1fr;
+      }
+
+      .sq-hero {
+        min-height: 500px;
+        padding: 65px 17px;
+      }
+
+      .sq-learning-banner {
+        padding: 28px 18px;
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-  <header class="navbar">
-    <div class="logo">IGSO <span>2026</span></div>
-    <nav>
+  <!-- NAVIGATION -->
+  <header class="sq-navbar">
+
+    <div>
+      <div class="sq-logo">SCI<span>QORA</span></div>
+      <div class="sq-brand-sub">SCIENCE LEARNING PLATFORM</div>
+    </div>
+
+    <nav class="sq-nav">
+      <a href="#">Home</a>
+      <a href="#about">About</a>
+      <a href="#features">Features</a>
+      <a href="#registration">Registration</a>
+      <a href="admin.html" class="sq-admin-link">Admin Login</a>
+    </nav>
+
+  </header>
+
+  <!-- HERO -->
+  <section class="sq-hero">
+
+    <div class="sq-hero-content">
+
+      <p class="sq-tag">SCIENCE • KNOWLEDGE • INNOVATION</p>
+
+      <h1>WELCOME TO <span>SCIQORA</span></h1>
+
+      <p class="sq-event-name">
+        ASTRAVION Science Olympiad 2026
+      </p>
+
+      <p class="sq-subtitle">
+        Discover the world of science, challenge your knowledge
+        and explore new possibilities. Learn, practice and
+        compete with SCIQORA.
+      </p>
+
+      <div class="sq-buttons">
+        <a href="#registration" class="sq-btn sq-btn-gold">
+          Register Now
+        </a>
+
+        <a href="#about" class="sq-btn sq-btn-outline">
+          Explore More
+        </a>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- ABOUT -->
+  <section class="sq-section sq-about" id="about">
+
+    <div class="sq-section-heading">
+      <small>ABOUT THE EVENT</small>
+      <h2>ASTRAVION Science Olympiad</h2>
+      <p>A platform for curious minds and future innovators.</p>
+    </div>
+
+    <div class="sq-about-content">
+      ASTRAVION Science Olympiad 2026 brings students together
+      to explore scientific knowledge, develop critical thinking
+      and discover the wonders of science.
+
+      <br><br>
+
+      Through SCIQORA, students will be able to access learning
+      resources, practice questions and Olympiad-related updates.
+    </div>
+
+  </section>
+
+  <!-- FEATURES -->
+  <section class="sq-section" id="features">
+
+    <div class="sq-section-heading">
+      <small>EXPLORE SCIQORA</small>
+      <h2>One Platform, Many Opportunities</h2>
+      <p>Everything students need for their science journey.</p>
+    </div>
+
+    <div class="sq-feature-grid">
+
+      <div class="sq-feature">
+        <div class="sq-feature-icon">📚</div>
+        <h3>Study Materials</h3>
+        <p>Class-wise science learning materials and notes.</p>
+      </div>
+
+      <div class="sq-feature">
+        <div class="sq-feature-icon">🧠</div>
+        <h3>Practice Zone</h3>
+        <p>Improve your knowledge with science MCQ practice.</p>
+      </div>
+
+      <div class="sq-feature">
+        <div class="sq-feature-icon">⏱️</div>
+        <h3>Mock Examination</h3>
+        <p>Prepare yourself with timed practice examinations.</p>
+      </div>
+
+      <div class="sq-feature">
+        <div class="sq-feature-icon">🏆</div>
+        <h3>Results & Ranking</h3>
+        <p>Check your performance and Olympiad achievements.</p>
+      </div>
+
+      <div class="sq-feature">
+        <div class="sq-feature-icon">📢</div>
+        <h3>Notice Board</h3>
+        <p>Stay updated with important Olympiad announcements.</p>
+      </div>
+
+      <div class="sq-feature">
+        <div class="sq-feature-icon">🎓</div>
+        <h3>Student Dashboard</h3>
+        <p>Access your profile and Olympiad information.</p>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- REGISTRATION -->
+  <section class="sq-section sq-registration" id="registration">
+
+    <div class="sq-form-box">
+
+      <h2>Student Registration</h2>
+
+      <p class="sq-form-description">
+        Register for ASTRAVION Science Olympiad 2026.
+        Fill in the information carefully.
+      </p>
+
+      <form id="registrationForm">
+
+        <input
+          name="fullName"
+          type="text"
+          placeholder="Student Full Name"
+          required
+        >
+
+        <input
+          name="guardianName"
+          type="text"
+          placeholder="Father's / Mother's Name"
+          required
+        >
+
+        <input
+          name="phone"
+          type="tel"
+          placeholder="Student Phone Number"
+          required
+        >
+
+        <input
+          name="guardianPhone"
+          type="tel"
+          placeholder="Guardian Phone Number"
+          required
+        >
+
+        <input
+          name="school"
+          type="text"
+          placeholder="School / College Name"
+          required
+        >
+
+        <input
+          name="className"
+          type="text"
+          placeholder="Class / Grade"
+          required
+        >
+
+        <input
+          name="district"
+          type="text"
+          placeholder="District"
+          required
+        >
+
+        <input
+          name="email"
+          type="email"
+          placeholder="Email Address (Optional)"
+        >
+
+        <button type="submit">
+          Submit Registration
+        </button>
+
+        <p id="formMessage"></p>
+
+      </form>
+
+    </div>
+
+  </section>
+
+  <!-- LEARNING PORTAL -->
+  <section class="sq-section sq-learning">
+
+    <div class="sq-learning-banner">
+
+      <h2>Explore the World of Science</h2>
+
+      <p>
+        SCIQORA is growing into a complete science learning
+        and Olympiad preparation platform for Class 6–10 students.
+      </p>
+
+      <span class="sq-coming">LEARNING PORTAL — COMING SOON</span>
+
+    </div>
+
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="sq-footer" id="contact">
+
+    <strong>SCIQORA</strong>
+
+    <p>
+      ASTRAVION Science Olympiad 2026
+    </p>
+
+    <div class="sq-footer-links">
       <a href="#">Home</a>
       <a href="#about">About</a>
       <a href="#registration">Registration</a>
-      <a href="#contact">Contact</a>
-    </nav>
-  </header>
+      <a href="admin.html">Admin</a>
+    </div>
 
-  <section class="hero">
-    <p class="tag">SCIENCE • INNOVATION • FUTURE</p>
-    <h1>2nd International General<br>Science Olympiad</h1>
-    <p class="subtitle">
-      Explore Science. Discover Innovation. Build the Future.
-    </p>
-    <a href="#registration" class="btn">Register Now</a>
-  </section>
-
-  <section class="about" id="about">
-    <h2>About the Olympiad</h2>
     <p>
-      Welcome to the 2nd International General Science Olympiad.
-      Join us to explore scientific knowledge, creativity and innovation.
+      © 2026 SCIQORA. All rights reserved.
     </p>
-  </section>
 
-  
-
-<section class="registration" id="registration">
-  <h2>Student Registration</h2>
-  <p>Fill in your information to register.</p>
-
-  <form id="registrationForm">
-    <input name="fullName" type="text"
-      placeholder="Student Full Name" required>
-
-    <input name="guardianName" type="text"
-      placeholder="Father's / Mother's Name" required>
-
-    <input name="phone" type="tel"
-      placeholder="Student Phone Number" required>
-
-    <input name="guardianPhone" type="tel"
-      placeholder="Guardian Phone Number" required>
-
-    <input name="school" type="text"
-      placeholder="School / College Name" required>
-
-    <input name="className" type="text"
-      placeholder="Class / Grade" required>
-
-    <input name="district" type="text"
-      placeholder="District" required>
-
-    <input name="email" type="email"
-      placeholder="Email Address (Optional)">
-
-    <button type="submit">Submit Registration</button>
-
-    <p id="formMessage"></p>
-  </form>
-</section>
-
-
-
-  <footer id="contact">
-    <p>© 2026 International General Science Olympiad</p>
   </footer>
-<script type="module" src="registration.js"></script>
+
+  <!-- EXISTING REGISTRATION SYSTEM -->
+  <script type="module" src="registration.js"></script>
+
 </body>
 </html>
