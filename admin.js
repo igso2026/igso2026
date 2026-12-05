@@ -14,8 +14,10 @@ import {
   where
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
+// ADMIN UID
 const ADMIN_UID = "g7pxT6qalAOzmuGxEI4PJXfOR012";
 
+// HTML ELEMENTS
 const loginSection = document.getElementById("loginSection");
 const dashboardSection = document.getElementById("dashboardSection");
 const loginForm = document.getElementById("loginForm");
@@ -30,7 +32,7 @@ const studentProfiles = document.getElementById("studentProfiles");
 
 const logoutButton = document.getElementById("logoutButton");
 
-// ADMIN LOGIN STATUS
+// ADMIN AUTHENTICATION
 onAuthStateChanged(auth, (user) => {
   if (user && user.uid === ADMIN_UID) {
     loginSection.style.display = "none";
@@ -177,7 +179,18 @@ function addRow(container, label, value) {
   container.appendChild(row);
 }
 
-// PROFESSIONAL ADMIT CARD
+// HTML ESCAPE
+function escapeHTML(value) {
+  return String(value || "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+// PROFESSIONAL ASTRAVION ADMIT CARD
 function printAdmitCard(student, registrationId) {
   const printWindow = window.open("", "_blank");
 
@@ -185,15 +198,6 @@ function printAdmitCard(student, registrationId) {
     alert("Please allow pop-ups to print the Admit Card.");
     return;
   }
-
-  const escapeHTML = (value) =>
-    String(value || "").replace(/[&<>"']/g, (char) => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    })[char]);
 
   const rollNumber = escapeHTML(
     student.rollNumber || "Not assigned"
@@ -203,7 +207,6 @@ function printAdmitCard(student, registrationId) {
   const school = escapeHTML(student.school);
   const className = escapeHTML(student.className);
   const district = escapeHTML(student.district);
-
   const safeRegistrationId = escapeHTML(registrationId);
 
   printWindow.document.write(`
@@ -214,7 +217,7 @@ function printAdmitCard(student, registrationId) {
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-      <title>IGSO 2026 - Admit Card</title>
+      <title>SCIQORA | ASTRAVION Admit Card</title>
 
       <style>
         @page {
@@ -283,16 +286,16 @@ function printAdmitCard(student, registrationId) {
         }
 
         .brand h1 {
-          font-size: 22px;
+          font-size: 25px;
           line-height: 1.2;
           margin: 0;
           color: #172554;
-          letter-spacing: 1px;
+          letter-spacing: 2px;
         }
 
         .brand h2 {
           font-size: 16px;
-          margin: 5px 0;
+          margin: 6px 0;
           color: #334155;
           font-weight: 600;
         }
@@ -468,7 +471,6 @@ function printAdmitCard(student, registrationId) {
 
           <div class="brand">
 
-            <!-- IGSO SCIENCE LOGO -->
             <svg class="logo"
               viewBox="0 0 100 100"
               xmlns="http://www.w3.org/2000/svg">
@@ -485,8 +487,7 @@ function printAdmitCard(student, registrationId) {
                 rx="30" ry="12"
                 fill="none"
                 stroke="#ffffff"
-                stroke-width="3"
-                transform="rotate(0 50 50)"/>
+                stroke-width="3"/>
 
               <ellipse cx="50" cy="50"
                 rx="30" ry="12"
@@ -510,12 +511,11 @@ function printAdmitCard(student, registrationId) {
 
             </svg>
 
-            <p class="brand-small">INTERNATIONAL SCIENCE EVENT</p>
+            <p class="brand-small">SCIQORA PRESENTS</p>
 
-            <h1>IGSO 2026</h1>
+            <h1>ASTRAVION</h1>
 
-            <h2>2nd International</h2>
-            <h2>General Science Olympiad</h2>
+            <h2>Science Olympiad</h2>
 
             <div class="year">2026 EDITION</div>
 
@@ -570,7 +570,7 @@ function printAdmitCard(student, registrationId) {
 
           <div class="notice">
             This Admit Card is issued for the
-            2nd International General Science Olympiad 2026.
+            ASTRAVION Science Olympiad 2026.
             Please bring this card during the examination.
           </div>
 
@@ -586,7 +586,7 @@ function printAdmitCard(student, registrationId) {
 
           <div class="footer">
             <span class="gold-dot">◆</span>
-            2ND INTERNATIONAL GENERAL SCIENCE OLYMPIAD
+            SCIQORA · ASTRAVION SCIENCE OLYMPIAD
             <span class="gold-dot">◆</span>
           </div>
 
@@ -608,14 +608,20 @@ function printAdmitCard(student, registrationId) {
 
 // ADMIN LOGOUT
 logoutButton.addEventListener("click", async () => {
-  await signOut(auth);
+  try {
+    await signOut(auth);
 
-  loginForm.reset();
-  guardianSearch.value = "";
+    loginForm.reset();
+    guardianSearch.value = "";
 
-  studentProfiles.replaceChildren();
-  resultSection.style.display = "none";
+    studentProfiles.replaceChildren();
+    resultSection.style.display = "none";
 
-  searchMessage.textContent = "";
-  loginMessage.textContent = "";
+    searchMessage.textContent = "";
+    loginMessage.textContent = "";
+
+  } catch (error) {
+    console.error("Logout Error:", error);
+    alert("Logout failed: " + error.message);
+  }
 });
