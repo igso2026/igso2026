@@ -9,7 +9,9 @@ import {
 
 import {
   collection,
-  getDocs
+  getDocs,
+  query,
+  where
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const ADMIN_UID = "g7pxT6qalAOzmuGxEI4PJXfOR012";
@@ -18,26 +20,27 @@ const loginSection = document.getElementById("loginSection");
 const dashboardSection = document.getElementById("dashboardSection");
 const loginForm = document.getElementById("loginForm");
 const loginMessage = document.getElementById("loginMessage");
-const adminMessage = document.getElementById("adminMessage");
-const participantList = document.getElementById("participantList");
-const searchInput = document.getElementById("searchInput");
+
+const guardianSearch = document.getElementById("guardianSearch");
+const searchButton = document.getElementById("searchButton");
+const searchMessage = document.getElementById("searchMessage");
+
+const resultSection = document.getElementById("resultSection");
+const studentProfiles = document.getElementById("studentProfiles");
+
 const logoutButton = document.getElementById("logoutButton");
 
-let participants = [];
-
-// Admin login status
-onAuthStateChanged(auth, async (user) => {
+onAuthStateChanged(auth, (user) => {
   if (user && user.uid === ADMIN_UID) {
-    loginSection.hidden = true;
-    dashboardSection.hidden = false;
-    await loadParticipants();
+    loginSection.style.display = "none";
+    dashboardSection.style.display = "block";
   } else {
-    loginSection.hidden = false;
-    dashboardSection.hidden = true;
+    loginSection.style.display = "block";
+    dashboardSection.style.display = "none";
+    resultSection.style.display = "none";
   }
 });
 
-// Login
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -47,7 +50,11 @@ loginForm.addEventListener("submit", async (event) => {
   const password = document.getElementById("adminPassword").value;
 
   try {
-    const result = await signInWithEmailAndPassword(auth, email, password);
+    const result = await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
 
     if (result.user.uid !== ADMIN_UID) {
       await signOut(auth);
@@ -61,68 +68,106 @@ loginForm.addEventListener("submit", async (event) => {
   }
 });
 
-// Load students
-async function loadParticipants() {
-  adminMessage.textContent = "Loading participants...";
+searchButton.addEventListener("click", searchStudent);
+
+guardianSearch.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    searchStudent();
+  }
+});
+
+async function searchStudent() {
+  const phone = guardianSearch.value.trim();
+
+  studentProfiles.replaceChildren();
+  resultSection.style.display = "none";
+
+  if (!phone) {
+    searchMessage.textContent = "Please enter Guardian Mobile Number.";
+    return;
+  }
+
+  searchButton.disabled = true;
+  searchMessage.textContent = "Searching...";
 
   try {
-    const snapshot = await getDocs(collection(db, "participants"));
+    const studentsQuery = query(
+      collection(db, "participants"),
+      where("guardianPhone", "==", phone)
+    );
 
-    participants = snapshot.docs.map((document) => ({
-      ...document.data(),
-      registrationId: document.id
-    }));
+    const snapshot = await getDocs(studentsQuery);
 
-    displayParticipants(participants);
+    if (snapshot.empty) {
+      searchMessage.textContent =
+        "No student found with this Guardian Mobile Number.";
+      return;
+    }
 
-    adminMessage.textContent =
-      "Total Participants: " + participants.length;
+    searchMessage.textContent =
+      snapshot.size + " student(s) found.";
+
+    snapshot.forEach((documentSnapshot) => {
+      const student = documentSnapshot.data();
+
+      const profile = document.createElement("div");
+      profile.className = "student-profile";
+
+      const roll = document.createElement("div");
+      roll.className = "roll";
+      roll.textContent = "ROLL NO: " + (student.rollNumber || "Not assigned");
+      profile.appendChild(roll);
+
+      addRow(profile, "Registration ID", documentSnapshot.id);
+      addRow(profile, "Student Name", student.fullName);
+      addRow(profile, "Student Mobile", student.phone);
+      addRow(profile, "Guardian Name", student.guardianName);
+      addRow(profile, "Guardian Mobile", student.guardianPhone);
+      addRow(profile, "School", student.school);
+      addRow(profile, "Class", student.className);
+      addRow(profile, "District", student.district);
+
+      const printButton = document.createElement("button");
+      printButton.textContent = "Print Admit Card";
+      printButton.style.width = "100%";
+      printButton.style.marginTop = "15px";
+
+      printButton.addEventListener("click", () => {
+        printAdmitCard(student, documentSnapshot.id);
+      });
+
+      profile.appendChild(printButton);
+      studentProfiles.appendChild(profile);
+    });
+
+    resultSection.style.display = "block";
 
   } catch (error) {
-    adminMessage.textContent =
-      "Could not load participants: " + error.message;
+    console.error(error);
+    searchMessage.textContent =
+      "Search failed: " + error.message;
+  } finally {
+    searchButton.disabled = false;
   }
 }
 
-// Display students
-function displayParticipants(list) {
-  participantList.replaceChildren();
+function addRow(container, label, value) {
+  const row = document.createElement("div");
+  row.className = "profile-row";
 
-  list.forEach((student) => {
-    const row = document.createElement("tr");
+  const heading = document.createElement("strong");
+  heading.textContent = label;
 
-    const values = [
-      student.rollNumber || "Not assigned",
-      student.registrationId,
-      student.fullName,
-      student.school,
-      student.className,
-      student.phone
-    ];
+  const content = document.createElement("span");
+  content.textContent = value || "Not provided";
 
-    values.forEach((value) => {
-      const cell = document.createElement("td");
-      cell.textContent = value || "";
-      row.appendChild(cell);
-    });
-
-    const admitCell = document.createElement("td");
-    const printButton = document.createElement("button");
-
-    printButton.textContent = "Print Admit";
-    printButton.addEventListener("click", () => {
-      printAdmitCard(student);
-    });
-
-    admitCell.appendChild(printButton);
-    row.appendChild(admitCell);
-
-    participantList.appendChild(row);
-  });
+  row.appendChild(heading);
+  row.appendChild(content);
+  container.appendChild(row);
 }
 
-// Print Admit Card
-function printAdmitCard(student) {
+function printAdmitCard(student, registrationId) {
   const printWindow = window.open("", "_blank");
 
   if (!printWindow) {
@@ -130,12 +175,20 @@ function printAdmitCard(student) {
     return;
   }
 
+  const escapeHTML = (value) =>
+    String(value || "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+
   printWindow.document.write(`
     <!DOCTYPE html>
     <html>
     <head>
       <title>IGSO Admit Card</title>
-
       <style>
         @page {
           size: 5.5in 8.5in;
@@ -172,11 +225,6 @@ function printAdmitCard(student) {
           color: #172554;
           font-size: 23px;
           margin: 8px 0;
-        }
-
-        .header h2 {
-          margin: 8px 0;
-          font-size: 19px;
         }
 
         .roll {
@@ -224,7 +272,6 @@ function printAdmitCard(student) {
 
     <body>
       <div class="card">
-
         <div class="header">
           <p>IGSO 2026</p>
           <h1>2nd International</h1>
@@ -238,13 +285,9 @@ function printAdmitCard(student) {
 
         <div class="details">
           <p><b>Student Name:</b> ${escapeHTML(student.fullName)}</p>
-
-          <p><b>Registration ID:</b> ${escapeHTML(student.registrationId)}</p>
-
+          <p><b>Registration ID:</b> ${escapeHTML(registrationId)}</p>
           <p><b>School:</b> ${escapeHTML(student.school)}</p>
-
           <p><b>Class:</b> ${escapeHTML(student.className)}</p>
-
           <p><b>District:</b> ${escapeHTML(student.district)}</p>
         </div>
 
@@ -252,7 +295,6 @@ function printAdmitCard(student) {
           <p>Authorized Signature</p>
           <p>2nd International General Science Olympiad</p>
         </div>
-
       </div>
 
       <script>
@@ -267,37 +309,12 @@ function printAdmitCard(student) {
   printWindow.document.close();
 }
 
-// Protect printed information from HTML injection
-function escapeHTML(value) {
-  return String(value || "").replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
-
-// Search students
-searchInput.addEventListener("input", () => {
-  const search = searchInput.value.toLowerCase().trim();
-
-  const filtered = participants.filter((student) =>
-    (student.fullName || "").toLowerCase().includes(search) ||
-    (student.registrationId || "").toLowerCase().includes(search) ||
-    (student.rollNumber || "").toLowerCase().includes(search) ||
-    (student.school || "").toLowerCase().includes(search)
-  );
-
-  displayParticipants(filtered);
-
-  adminMessage.textContent =
-    "Showing " + filtered.length + " participants";
-});
-
-// Logout
 logoutButton.addEventListener("click", async () => {
   await signOut(auth);
   loginForm.reset();
+  guardianSearch.value = "";
+  studentProfiles.replaceChildren();
+  resultSection.style.display = "none";
+  searchMessage.textContent = "";
   loginMessage.textContent = "";
 });
