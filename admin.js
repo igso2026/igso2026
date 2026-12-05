@@ -9,10 +9,11 @@ import {
 
 import {
   collection,
-  getDocs
+  getDocs,
+  doc,
+  runTransaction
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-// ADMIN UID
 const ADMIN_UID = "nwkB9X0wRNTgUe1Tsl8lVSaDKxv2";
 
 // HTML ELEMENTS
@@ -55,13 +56,12 @@ loginForm.addEventListener("submit", async (event) => {
 
     if (result.user.uid !== ADMIN_UID) {
       await signOut(auth);
-      loginMessage.textContent = "Access denied. Not an authorized admin.";
+      loginMessage.textContent = "Access denied.";
       return;
     }
 
     loginMessage.textContent = "";
   } catch (error) {
-    console.error(error);
     loginMessage.textContent = "Login failed: " + error.message;
   }
 });
@@ -78,9 +78,152 @@ onAuthStateChanged(auth, async (user) => {
   }
 });
 
+// CREATE UNIQUE TWO-LETTER CODE
+function createCode(usedCodes) {
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+  const available = [];
+
+  for (const first of letters) {
+    for (const second of letters) {
+      const code = first + second;
+
+      if (!usedCodes.includes(code)) {
+        available.push(code);
+      }
+    }
+  }
+
+  if (available.length === 0) {
+    throw new Error("No unused student codes remain for this class.");
+  }
+
+  return available[Math.floor(Math.random() * available.length)];
+}
+
+// APPROVE APPLICATION
+async function approveApplication(studentId) {
+  const studentRef = doc(db, "participants", studentId);
+
+  const currentUser = auth.currentUser;
+
+  if (!currentUser || currentUser.uid !== ADMIN_UID) {
+    alert("Admin access required.");
+    return;
+  }
+
+  const confirmed = confirm(
+    "Payment verify kore ei student-er application Approve korben?"
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await runTransaction(db, async (transaction) => {
+      const studentSnap = await transaction.get(studentRef);
+
+      if (!studentSnap.exists()) {
+        throw new Error("Student application not found.");
+      }
+
+      const student = studentSnap.data();
+
+      if (student.status !== "pending") {
+        throw new Error("This application is already processed.");
+      }
+
+      const className = String(student.className);
+
+      if (!["6", "7", "8", "9", "10"].includes(className)) {
+        throw new Error("Invalid student class.");
+      }
+
+      const counterRef = doc(db, "rollCounters", "class-" + className);
+
+      const counterSnap = await transaction.get(counterRef);
+
+      const lastNumber = counterSnap.exists()
+        ? counterSnap.data().lastNumber || 0
+        : 0;
+
+      const usedCodes = counterSnap.exists()
+        ? counterSnap.data().usedCodes || []
+        : [];
+
+      const nextNumber = lastNumber + 1;
+
+      const code = createCode(usedCodes);
+
+      const rollNumber =
+        `AST-2026-C${className}-${code}${nextNumber}`;
+
+      transaction.set(counterRef, {
+        lastNumber: nextNumber,
+        usedCodes: [...usedCodes, code],
+        updatedAt: new Date()
+      });
+
+      transaction.update(studentRef, {
+        status: "confirmed",
+        paymentStatus: "verified",
+        rollNumber: rollNumber,
+        approvedAt: new Date()
+      });
+    });
+
+    alert("Application Approved Successfully!");
+    await loadApplications();
+
+  } catch (error) {
+    console.error(error);
+    alert("Approval failed: " + error.message);
+  }
+}
+
+// REJECT APPLICATION
+async function rejectApplication(studentId) {
+  const studentRef = doc(db, "participants", studentId);
+
+  if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
+    alert("Admin access required.");
+    return;
+  }
+
+  if (!confirm("Are you sure you want to Reject this application?")) {
+    return;
+  }
+
+  try {
+    await runTransaction(db, async (transaction) => {
+      const studentSnap = await transaction.get(studentRef);
+
+      if (!studentSnap.exists()) {
+        throw new Error("Application not found.");
+      }
+
+      if (studentSnap.data().status !== "pending") {
+        throw new Error("This application is already processed.");
+      }
+
+      transaction.update(studentRef, {
+        status: "rejected",
+        paymentStatus: "rejected",
+        rejectedAt: new Date()
+      });
+    });
+
+    alert("Application Rejected.");
+    await loadApplications();
+
+  } catch (error) {
+    console.error(error);
+    alert("Rejection failed: " + error.message);
+  }
+}
+
 // LOAD APPLICATIONS
 async function loadApplications() {
-  pendingApplications.innerHTML = "<p>Loading applications...</p>";
+  pendingApplications.innerHTML = "<p>Loading...</p>";
   adminMessage.textContent = "";
 
   try {
@@ -92,9 +235,9 @@ async function loadApplications() {
 
     pendingApplications.innerHTML = "";
 
-    snapshot.forEach((documentSnapshot) => {
-      const student = documentSnapshot.data();
-      const id = documentSnapshot.id;
+    snapshot.forEach((item) => {
+      const student = item.data();
+      const id = item.id;
 
       if (student.status === "pending") {
         pending++;
@@ -118,7 +261,27 @@ Sender Mobile: ${student.senderPhone || ""}
 Transaction ID: ${student.transactionId || ""}
 Status: ${student.status}`;
 
-        card.append(heading, details);
+        const approveButton = document.createElement("button");
+        approveButton.textContent = "Approve";
+        approveButton.type = "button";
+        approveButton.addEventListener("click", () => {
+          approveApplication(id);
+        });
+
+        const rejectButton = document.createElement("button");
+        rejectButton.textContent = "Reject";
+        rejectButton.type = "button";
+        rejectButton.addEventListener("click", () => {
+          rejectApplication(id);
+        });
+
+        card.append(
+          heading,
+          details,
+          approveButton,
+          rejectButton
+        );
+
         pendingApplications.appendChild(card);
       }
 
@@ -131,20 +294,22 @@ Status: ${student.status}`;
     rejectedCount.textContent = rejected;
 
     if (pending === 0) {
-      pendingApplications.innerHTML = "<p>No pending applications.</p>";
+      pendingApplications.innerHTML =
+        "<p>No pending applications.</p>";
     }
 
   } catch (error) {
     console.error(error);
     pendingApplications.innerHTML = "";
-    adminMessage.textContent = "Error loading applications: " + error.message;
+    adminMessage.textContent =
+      "Error loading applications: " + error.message;
   }
 }
 
 // REFRESH
 refreshButton.addEventListener("click", loadApplications);
 
-// SEARCH BY GUARDIAN MOBILE
+// GUARDIAN MOBILE SEARCH
 searchButton.addEventListener("click", async () => {
   const phone = guardianSearch.value.trim();
 
@@ -162,8 +327,8 @@ searchButton.addEventListener("click", async () => {
 
     let found = false;
 
-    snapshot.forEach((documentSnapshot) => {
-      const student = documentSnapshot.data();
+    snapshot.forEach((item) => {
+      const student = item.data();
 
       if (student.guardianPhone === phone) {
         found = true;
@@ -175,8 +340,9 @@ searchButton.addEventListener("click", async () => {
         heading.textContent = student.fullName || "Unknown Student";
 
         const details = document.createElement("p");
+
         details.textContent =
-          `Registration ID: ${student.registrationId || documentSnapshot.id}
+          `Registration ID: ${student.registrationId || item.id}
 Guardian Mobile: ${student.guardianPhone || ""}
 School: ${student.school || ""}
 Class: ${student.className || ""}
@@ -190,7 +356,7 @@ Roll Number: ${student.rollNumber || "Not assigned"}`;
 
     searchMessage.textContent = found
       ? "Student found."
-      : "No student found with this guardian number.";
+      : "No student found.";
 
   } catch (error) {
     console.error(error);
