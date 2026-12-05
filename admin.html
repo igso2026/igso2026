@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Science Olympiad</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>Science Olympiad</h1>
+    <p>Admin Dashboard</p>
+  </header>
+
+  <main class="admin-container">
+
+    <section id="loginSection">
+      <h2>Admin Login</h2>
+
+      <form id="loginForm">
+        <input type="email" id="adminEmail"
+          placeholder="Admin Email" required>
+
+        <input type="password" id="adminPassword"
+          placeholder="Admin Password" required>
+
+        <button type="submit">Login</button>
+      </form>
+
+      <p id="loginMessage"></p>
+    </section>
+
+    <section id="dashboardSection" hidden>
+      <h2>Participant Management</h2>
+
+      <button id="logoutButton">Logout</button>
+
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="Search by name or registration ID..."
+      >
+
+      <p id="adminMessage">Loading participants...</p>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Registration ID</th>
+              <th>Student Name</th>
+              <th>School</th>
+              <th>Class</th>
+              <th>Phone</th>
+              <th>Admit Card</th>
+            </tr>
+          </thead>
+
+          <tbody id="participantList"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script type="module" src="admin.js"></script>
+
+</body>
+</html>
