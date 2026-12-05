@@ -30,6 +30,7 @@ const studentProfiles = document.getElementById("studentProfiles");
 
 const logoutButton = document.getElementById("logoutButton");
 
+// ADMIN LOGIN STATUS
 onAuthStateChanged(auth, (user) => {
   if (user && user.uid === ADMIN_UID) {
     loginSection.style.display = "none";
@@ -41,6 +42,7 @@ onAuthStateChanged(auth, (user) => {
   }
 });
 
+// ADMIN LOGIN
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -68,6 +70,7 @@ loginForm.addEventListener("submit", async (event) => {
   }
 });
 
+// STUDENT SEARCH
 searchButton.addEventListener("click", searchStudent);
 
 guardianSearch.addEventListener("keydown", (event) => {
@@ -84,7 +87,8 @@ async function searchStudent() {
   resultSection.style.display = "none";
 
   if (!phone) {
-    searchMessage.textContent = "Please enter Guardian Mobile Number.";
+    searchMessage.textContent =
+      "Please enter Guardian Mobile Number.";
     return;
   }
 
@@ -116,7 +120,9 @@ async function searchStudent() {
 
       const roll = document.createElement("div");
       roll.className = "roll";
-      roll.textContent = "ROLL NO: " + (student.rollNumber || "Not assigned");
+      roll.textContent =
+        "ROLL NO: " + (student.rollNumber || "Not assigned");
+
       profile.appendChild(roll);
 
       addRow(profile, "Registration ID", documentSnapshot.id);
@@ -145,13 +151,16 @@ async function searchStudent() {
 
   } catch (error) {
     console.error(error);
+
     searchMessage.textContent =
       "Search failed: " + error.message;
+
   } finally {
     searchButton.disabled = false;
   }
 }
 
+// PROFILE ROW
 function addRow(container, label, value) {
   const row = document.createElement("div");
   row.className = "profile-row";
@@ -164,9 +173,11 @@ function addRow(container, label, value) {
 
   row.appendChild(heading);
   row.appendChild(content);
+
   container.appendChild(row);
 }
 
+// PROFESSIONAL ADMIT CARD
 function printAdmitCard(student, registrationId) {
   const printWindow = window.open("", "_blank");
 
@@ -184,11 +195,27 @@ function printAdmitCard(student, registrationId) {
       "'": "&#39;"
     })[char]);
 
+  const rollNumber = escapeHTML(
+    student.rollNumber || "Not assigned"
+  );
+
+  const studentName = escapeHTML(student.fullName);
+  const school = escapeHTML(student.school);
+  const className = escapeHTML(student.className);
+  const district = escapeHTML(student.district);
+
+  const safeRegistrationId = escapeHTML(registrationId);
+
   printWindow.document.write(`
     <!DOCTYPE html>
-    <html>
+    <html lang="en">
+
     <head>
-      <title>IGSO Admit Card</title>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+      <title>IGSO 2026 - Admit Card</title>
+
       <style>
         @page {
           size: 5.5in 8.5in;
@@ -201,99 +228,368 @@ function printAdmitCard(student, registrationId) {
 
         body {
           margin: 0;
-          padding: 15px;
-          font-family: Arial, sans-serif;
-          color: #111827;
+          padding: 20px;
+          background: #e5e7eb;
+          font-family: Arial, Helvetica, sans-serif;
+          color: #172554;
         }
 
         .card {
           width: 5.5in;
-          min-height: 8.5in;
+          height: 8.5in;
           margin: auto;
-          padding: 25px;
-          border: 4px solid #172554;
+          padding: 13px;
+          background: #ffffff;
+          position: relative;
+          overflow: hidden;
+          border: 3px solid #172554;
+        }
+
+        .inner {
+          height: 100%;
+          border: 1px solid #c59b45;
+          padding: 19px;
           position: relative;
         }
 
-        .header {
+        .top-line {
+          height: 7px;
+          background: linear-gradient(
+            90deg,
+            #172554,
+            #c59b45,
+            #172554
+          );
+          margin-bottom: 17px;
+        }
+
+        .brand {
           text-align: center;
-          border-bottom: 2px solid #172554;
-          padding-bottom: 15px;
         }
 
-        .header h1 {
-          color: #172554;
-          font-size: 23px;
-          margin: 8px 0;
+        .logo {
+          width: 76px;
+          height: 76px;
+          margin: 0 auto 8px;
+          display: block;
         }
 
-        .roll {
-          margin-top: 20px;
-          padding: 12px;
-          background: #e0e7ff;
+        .brand-small {
+          font-size: 11px;
+          letter-spacing: 3px;
+          color: #a17a2f;
+          font-weight: bold;
+          margin: 0 0 7px;
+        }
+
+        .brand h1 {
+          font-size: 22px;
+          line-height: 1.2;
+          margin: 0;
           color: #172554;
+          letter-spacing: 1px;
+        }
+
+        .brand h2 {
+          font-size: 16px;
+          margin: 5px 0;
+          color: #334155;
+          font-weight: 600;
+        }
+
+        .year {
+          font-size: 12px;
+          color: #64748b;
+          letter-spacing: 2px;
+          margin-top: 7px;
+        }
+
+        .admit-label {
+          margin: 20px 0;
+          padding: 11px;
+          background: #172554;
+          color: #ffffff;
+          text-align: center;
           font-size: 19px;
           font-weight: bold;
+          letter-spacing: 4px;
+          border-bottom: 4px solid #c59b45;
+        }
+
+        .roll-box {
+          border: 2px solid #c59b45;
+          background: #fffdf7;
           text-align: center;
+          padding: 13px 8px;
+          margin-bottom: 20px;
+        }
+
+        .roll-label {
+          font-size: 10px;
+          color: #64748b;
+          letter-spacing: 3px;
+          font-weight: bold;
+          margin-bottom: 7px;
+        }
+
+        .roll-number {
+          font-size: 20px;
+          color: #172554;
+          font-weight: bold;
+          letter-spacing: 1px;
+          overflow-wrap: anywhere;
+        }
+
+        .section-title {
+          font-size: 12px;
+          color: #a17a2f;
+          font-weight: bold;
+          letter-spacing: 2px;
+          border-bottom: 1px solid #d6c08e;
+          padding-bottom: 7px;
+          margin-bottom: 12px;
         }
 
         .details {
-          margin-top: 25px;
-          line-height: 2.1;
-          font-size: 15px;
+          margin-top: 5px;
         }
 
-        .details p {
-          margin: 5px 0;
+        .detail-row {
+          display: flex;
+          align-items: flex-start;
+          border-bottom: 1px solid #e2e8f0;
+          padding: 11px 2px;
+          font-size: 12px;
+          line-height: 1.5;
+        }
+
+        .detail-label {
+          width: 38%;
+          flex-shrink: 0;
+          color: #64748b;
+          font-weight: bold;
+        }
+
+        .detail-value {
+          width: 62%;
+          color: #172554;
+          font-weight: bold;
           overflow-wrap: anywhere;
+        }
+
+        .registration {
+          margin-top: 17px;
+          padding: 11px;
+          background: #f8fafc;
+          border-left: 4px solid #c59b45;
+        }
+
+        .registration-label {
+          font-size: 10px;
+          color: #64748b;
+          margin-bottom: 5px;
+          letter-spacing: 1px;
+        }
+
+        .registration-value {
+          font-size: 11px;
+          font-weight: bold;
+          color: #172554;
+          overflow-wrap: anywhere;
+        }
+
+        .notice {
+          margin-top: 18px;
+          padding: 10px;
+          background: #f8fafc;
+          border: 1px dashed #cbd5e1;
+          font-size: 10px;
+          line-height: 1.6;
+          color: #475569;
+          text-align: center;
+        }
+
+        .signature-area {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-end;
+          margin-top: 40px;
+          gap: 25px;
+        }
+
+        .signature {
+          width: 45%;
+          text-align: center;
+          font-size: 10px;
+          color: #475569;
+          border-top: 1px solid #64748b;
+          padding-top: 7px;
         }
 
         .footer {
           position: absolute;
-          bottom: 25px;
-          left: 25px;
-          right: 25px;
+          bottom: 13px;
+          left: 19px;
+          right: 19px;
           text-align: center;
-          border-top: 1px solid #777;
-          padding-top: 15px;
+          border-top: 1px solid #d6c08e;
+          padding-top: 9px;
+          font-size: 9px;
+          color: #64748b;
+          letter-spacing: 1px;
+        }
+
+        .gold-dot {
+          color: #c59b45;
         }
 
         @media print {
           body {
             padding: 0;
+            background: #ffffff;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
           }
 
           .card {
             margin: 0;
+            box-shadow: none;
           }
         }
       </style>
     </head>
 
     <body>
+
       <div class="card">
-        <div class="header">
-          <p>IGSO 2026</p>
-          <h1>2nd International</h1>
-          <h1>General Science Olympiad</h1>
-          <h2>ADMIT CARD</h2>
-        </div>
+        <div class="inner">
 
-        <div class="roll">
-          ROLL NO: ${escapeHTML(student.rollNumber || "Not assigned")}
-        </div>
+          <div class="top-line"></div>
 
-        <div class="details">
-          <p><b>Student Name:</b> ${escapeHTML(student.fullName)}</p>
-          <p><b>Registration ID:</b> ${escapeHTML(registrationId)}</p>
-          <p><b>School:</b> ${escapeHTML(student.school)}</p>
-          <p><b>Class:</b> ${escapeHTML(student.className)}</p>
-          <p><b>District:</b> ${escapeHTML(student.district)}</p>
-        </div>
+          <div class="brand">
 
-        <div class="footer">
-          <p>Authorized Signature</p>
-          <p>2nd International General Science Olympiad</p>
+            <!-- IGSO SCIENCE LOGO -->
+            <svg class="logo"
+              viewBox="0 0 100 100"
+              xmlns="http://www.w3.org/2000/svg">
+
+              <circle cx="50" cy="50" r="45"
+                fill="#172554"/>
+
+              <circle cx="50" cy="50" r="39"
+                fill="none"
+                stroke="#c59b45"
+                stroke-width="2"/>
+
+              <ellipse cx="50" cy="50"
+                rx="30" ry="12"
+                fill="none"
+                stroke="#ffffff"
+                stroke-width="3"
+                transform="rotate(0 50 50)"/>
+
+              <ellipse cx="50" cy="50"
+                rx="30" ry="12"
+                fill="none"
+                stroke="#ffffff"
+                stroke-width="3"
+                transform="rotate(60 50 50)"/>
+
+              <ellipse cx="50" cy="50"
+                rx="30" ry="12"
+                fill="none"
+                stroke="#ffffff"
+                stroke-width="3"
+                transform="rotate(120 50 50)"/>
+
+              <circle cx="50" cy="50" r="5"
+                fill="#c59b45"/>
+
+              <circle cx="50" cy="20" r="3"
+                fill="#c59b45"/>
+
+            </svg>
+
+            <p class="brand-small">INTERNATIONAL SCIENCE EVENT</p>
+
+            <h1>IGSO 2026</h1>
+
+            <h2>2nd International</h2>
+            <h2>General Science Olympiad</h2>
+
+            <div class="year">2026 EDITION</div>
+
+          </div>
+
+          <div class="admit-label">
+            ADMIT CARD
+          </div>
+
+          <div class="roll-box">
+            <div class="roll-label">OFFICIAL ROLL NUMBER</div>
+            <div class="roll-number">${rollNumber}</div>
+          </div>
+
+          <div class="section-title">
+            PARTICIPANT INFORMATION
+          </div>
+
+          <div class="details">
+
+            <div class="detail-row">
+              <div class="detail-label">Student Name</div>
+              <div class="detail-value">${studentName}</div>
+            </div>
+
+            <div class="detail-row">
+              <div class="detail-label">School / Institution</div>
+              <div class="detail-value">${school}</div>
+            </div>
+
+            <div class="detail-row">
+              <div class="detail-label">Class</div>
+              <div class="detail-value">${className}</div>
+            </div>
+
+            <div class="detail-row">
+              <div class="detail-label">District</div>
+              <div class="detail-value">${district}</div>
+            </div>
+
+          </div>
+
+          <div class="registration">
+            <div class="registration-label">
+              REGISTRATION ID
+            </div>
+
+            <div class="registration-value">
+              ${safeRegistrationId}
+            </div>
+          </div>
+
+          <div class="notice">
+            This Admit Card is issued for the
+            2nd International General Science Olympiad 2026.
+            Please bring this card during the examination.
+          </div>
+
+          <div class="signature-area">
+            <div class="signature">
+              Participant's Signature
+            </div>
+
+            <div class="signature">
+              Authorized Signature
+            </div>
+          </div>
+
+          <div class="footer">
+            <span class="gold-dot">◆</span>
+            2ND INTERNATIONAL GENERAL SCIENCE OLYMPIAD
+            <span class="gold-dot">◆</span>
+          </div>
+
         </div>
       </div>
 
@@ -302,6 +598,7 @@ function printAdmitCard(student, registrationId) {
           window.print();
         };
       <\/script>
+
     </body>
     </html>
   `);
@@ -309,12 +606,16 @@ function printAdmitCard(student, registrationId) {
   printWindow.document.close();
 }
 
+// ADMIN LOGOUT
 logoutButton.addEventListener("click", async () => {
   await signOut(auth);
+
   loginForm.reset();
   guardianSearch.value = "";
+
   studentProfiles.replaceChildren();
   resultSection.style.display = "none";
+
   searchMessage.textContent = "";
   loginMessage.textContent = "";
 });
