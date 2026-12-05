@@ -4,223 +4,325 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SCIQORA | Student Portal</title>
+  <title>Student Portal | SCIQORA</title>
 
   <style>
-    * { box-sizing: border-box; }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
 
     body {
-      margin: 0;
-      font-family: Arial, sans-serif;
+      min-height: 100vh;
       background: #f3f6fb;
-      color: #172554;
+      color: #172033;
     }
 
     header {
-      background: linear-gradient(135deg, #07152f, #142b50);
+      background: #101c36;
       color: white;
-      text-align: center;
-      padding: 35px 15px;
-      border-bottom: 4px solid #d6ad55;
+      padding: 22px 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
     }
 
     .brand {
-      font-size: 32px;
+      font-size: 25px;
       font-weight: 800;
-      letter-spacing: 3px;
+      letter-spacing: 2px;
     }
 
-    .brand span { color: #e5bd69; }
+    .brand span {
+      color: #56c5ff;
+    }
 
-    header p { color: #cbd5e1; margin: 8px 0 0; }
+    header small {
+      color: #cbd5e1;
+      display: block;
+      margin-top: 5px;
+    }
 
     .container {
-      max-width: 520px;
-      margin: 40px auto;
-      padding: 15px;
+      width: 92%;
+      max-width: 850px;
+      margin: 55px auto;
     }
 
-    .panel {
+    .login-card,
+    .dashboard {
       background: white;
-      padding: 28px;
-      border-radius: 16px;
-      box-shadow: 0 8px 28px #0f172a0c;
-      border: 1px solid #e5eaf2;
+      padding: 35px;
+      border-radius: 18px;
+      box-shadow: 0 10px 35px rgba(20, 40, 80, 0.08);
     }
 
-    h2 { margin-top: 0; }
+    .login-card {
+      max-width: 480px;
+      margin: auto;
+    }
+
+    h1 {
+      font-size: 27px;
+      margin-bottom: 10px;
+    }
 
     .subtitle {
       color: #64748b;
-      font-size: 14px;
-      line-height: 1.7;
+      line-height: 1.6;
+      margin-bottom: 25px;
     }
 
     label {
       display: block;
-      font-size: 14px;
-      font-weight: bold;
-      margin-top: 17px;
+      font-weight: 600;
+      margin-bottom: 9px;
     }
 
     input {
       width: 100%;
       padding: 15px;
-      margin-top: 8px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #d5dce8;
       border-radius: 9px;
       font-size: 15px;
+      outline: none;
+      margin-bottom: 18px;
+    }
+
+    input:focus {
+      border-color: #1677d2;
     }
 
     button {
-      width: 100%;
-      padding: 15px;
-      margin-top: 22px;
       border: none;
       border-radius: 9px;
-      background: #10264a;
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
+      padding: 14px 20px;
+      font-size: 15px;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    button:hover { background: #1d3d6b; }
+    .primary-btn {
+      width: 100%;
+      background: #1267c5;
+      color: white;
+    }
+
+    .primary-btn:hover {
+      background: #0c54a5;
+    }
 
     #loginMessage {
-      font-size: 14px;
+      margin-top: 17px;
+      line-height: 1.5;
       overflow-wrap: anywhere;
-      line-height: 1.6;
     }
 
-    #studentDashboard {
+    .dashboard {
       display: none;
+    }
+
+    .dashboard-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 25px;
+    }
+
+    .dashboard-top p {
+      color: #64748b;
+      margin-top: 6px;
+    }
+
+    .logout-btn {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+
+    .info-box {
+      background: #f6f8fc;
+      padding: 18px;
+      border-radius: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .info-box small {
+      color: #64748b;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .info-box strong {
+      font-size: 16px;
+    }
+
+    .status-area {
       margin-top: 22px;
+      padding: 20px;
+      background: #f6f8fc;
+      border-radius: 12px;
     }
 
-    .info {
-      padding: 13px;
-      margin: 9px 0;
-      background: #f3f6fb;
-      border-radius: 9px;
-      font-size: 14px;
+    .status-area p {
+      margin: 8px 0;
     }
 
-    .status {
-      font-weight: bold;
-      color: #b7791f;
+    #admitCardArea {
+      margin-top: 25px;
     }
 
-    .hidden { display: none; }
+    .print-btn {
+      background: #101c36;
+      color: white;
+      margin-top: 12px;
+    }
 
     footer {
       text-align: center;
-      color: #94a3b8;
-      font-size: 12px;
-      padding: 20px;
+      padding: 25px;
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        margin: 30px auto;
+      }
+
+      .login-card,
+      .dashboard {
+        padding: 23px;
+      }
+
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 23px;
+      }
     }
   </style>
 </head>
 
 <body>
 
-<header>
-  <div class="brand">SCI<span>QORA</span></div>
-  <p>ASTRAVION Science Olympiad 2026</p>
-  <p>Student Portal</p>
-</header>
+  <header>
+    <div>
+      <div class="brand">SCI<span>QORA</span></div>
+      <small>ASTRAVION Science Olympiad 2026</small>
+    </div>
+    <div>Student Portal</div>
+  </header>
 
-<main class="container">
+  <main class="container">
 
-  <section class="panel">
+    <!-- STUDENT LOGIN -->
+    <section class="login-card" id="loginSection">
+      <h1>Student Login</h1>
+      <p class="subtitle">
+        Enter your Student Access Code to open your personal dashboard.
+      </p>
 
-    <h2>Student Login</h2>
+      <form id="studentLoginForm">
 
-    <p class="subtitle">
-      Welcome to SCIQORA Student Portal.
-      Enter your Guardian Mobile Number and Registration ID
-      to check your application.
-    </p>
+        <label for="studentAccessCode">
+          Student Access Code
+        </label>
 
-    <form id="studentLoginForm">
+        <input
+          type="text"
+          id="studentAccessCode"
+          name="accessCode"
+          placeholder="Enter your 48-character Access Code"
+          minlength="48"
+          maxlength="48"
+          autocomplete="off"
+          required
+        >
 
-      <label for="guardianPhone">
-        Guardian Mobile Number
-      </label>
+        <button
+          type="submit"
+          class="primary-btn"
+          id="loginButton"
+        >
+          Access My Dashboard →
+        </button>
 
-      <input
-        type="tel"
-        id="guardianPhone"
-        placeholder="01XXXXXXXXX"
-        maxlength="11"
-        required
-      >
+      </form>
 
-      <label for="registrationId">
-        Registration ID
-      </label>
+      <p id="loginMessage"></p>
+    </section>
 
-      <input
-        type="text"
-        id="registrationId"
-        placeholder="Enter your Registration ID"
-        required
-      >
+    <!-- STUDENT DASHBOARD -->
+    <section class="dashboard" id="studentDashboard">
 
-      <button type="submit" id="loginButton">
-        Check Application Status →
-      </button>
+      <div class="dashboard-top">
+        <div>
+          <h1 id="studentName">Student Name</h1>
+          <p>Welcome to your student dashboard.</p>
+        </div>
 
-    </form>
-
-    <p id="loginMessage" aria-live="polite"></p>
-
-    <div id="studentDashboard">
-
-      <h2>Student Dashboard</h2>
-
-      <div class="info">
-        Student Name: <strong id="studentName">-</strong>
+        <button class="logout-btn" id="studentLogoutButton">
+          Logout
+        </button>
       </div>
 
-      <div class="info">
-        Registration ID: <strong id="studentRegId">-</strong>
+      <div class="info-grid">
+
+        <div class="info-box">
+          <small>Registration ID</small>
+          <strong id="studentRegId">—</strong>
+        </div>
+
+        <div class="info-box">
+          <small>School</small>
+          <strong id="studentSchool">—</strong>
+        </div>
+
+        <div class="info-box">
+          <small>Class</small>
+          <strong id="studentClass">—</strong>
+        </div>
+
+        <div class="info-box">
+          <small>Roll Number</small>
+          <strong id="studentRoll">Not Assigned</strong>
+        </div>
+
       </div>
 
-      <div class="info">
-        School: <strong id="studentSchool">-</strong>
-      </div>
-
-      <div class="info">
-        Class: <strong id="studentClass">-</strong>
-      </div>
-
-      <div class="info">
-        Application Status:
-        <span class="status" id="studentStatus">-</span>
-      </div>
-
-      <div class="info">
-        Payment Status: <strong id="paymentStatus">-</strong>
-      </div>
-
-      <div class="info">
-        Roll Number: <strong id="studentRoll">Not Assigned</strong>
+      <div class="status-area">
+        <h3>Application Status</h3>
+        <p>Registration: <strong id="studentStatus">—</strong></p>
+        <p>Payment: <strong id="paymentStatus">—</strong></p>
       </div>
 
       <div id="admitCardArea"></div>
 
-    </div>
+    </section>
 
-  </section>
+  </main>
 
-</main>
+  <footer>
+    © 2026 SCIQORA | ASTRAVION Science Olympiad
+    <br>
+    Explore. Learn. Discover.
+  </footer>
 
-<footer>
-  © 2026 SCIQORA · Explore. Learn. Discover.
-</footer>
-
-<script type="module" src="./student.js"></script>
+  <script type="module" src="./student.js"></script>
 
 </body>
 </html>
