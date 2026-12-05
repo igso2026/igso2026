@@ -2,8 +2,7 @@
 import { db, auth } from "./firebase.js";
 
 import {
-  signInAnonymously,
-  onAuthStateChanged
+  signInAnonymously
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 import {
@@ -20,45 +19,42 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const button = form.querySelector('button[type="submit"]');
+
+  if (!form.reportValidity()) return;
+
   button.disabled = true;
-  button.textContent = "Submitting...";
+  button.textContent = "Submitting Application...";
+  message.textContent = "";
 
   try {
-    // Check current Firebase login
-    const currentUser = await new Promise((resolve) => {
-      let unsubscribe = () => {};
-
-      unsubscribe = onAuthStateChanged(auth, (user) => {
-        unsubscribe();
-        resolve(user);
-      });
-    });
-
-    // Sign in anonymously if needed
-    if (!currentUser) {
+    // Firebase Anonymous Authentication
+    if (!auth.currentUser) {
       await signInAnonymously(auth);
     }
 
     const formData = new FormData(form);
 
-    // Generate unique Registration ID
     const studentRef = doc(collection(db, "participants"));
     const registrationId = studentRef.id;
-
-    // Generate unique Roll Number
-    const rollNumber = "IGSO26-" + registrationId;
 
     const student = {
       fullName: formData.get("fullName").trim(),
       guardianName: formData.get("guardianName").trim(),
-      phone: formData.get("phone").trim(),
       guardianPhone: formData.get("guardianPhone").trim(),
       school: formData.get("school").trim(),
       className: formData.get("className").trim(),
       district: formData.get("district").trim(),
 
+      paymentMethod: formData.get("paymentMethod"),
+      senderPhone: formData.get("senderPhone").trim(),
+      transactionId: formData.get("transactionId").trim(),
+
       registrationId: registrationId,
-      rollNumber: rollNumber,
+      eventId: "astravion-2026",
+      registrationFee: 100,
+
+      status: "pending",
+      paymentStatus: "pending",
 
       createdAt: serverTimestamp()
     };
@@ -72,12 +68,11 @@ form.addEventListener("submit", async (event) => {
     await setDoc(studentRef, student);
 
     message.textContent =
-      "Registration successful! Roll Number: " +
-      rollNumber +
-      " | Registration ID: " +
-      registrationId;
+      "Application submitted successfully! Your Registration ID: " +
+      registrationId +
+      ". Please wait for payment verification.";
 
-    message.style.color = "#38bdf8";
+    message.style.color = "#16834a";
 
     form.reset();
 
@@ -85,12 +80,12 @@ form.addEventListener("submit", async (event) => {
     console.error("Registration Error:", error);
 
     message.textContent =
-      error.code + ": " + error.message;
+      "Submission failed: " + error.message;
 
-    message.style.color = "#ff6b6b";
+    message.style.color = "#dc4545";
 
   } finally {
     button.disabled = false;
-    button.textContent = "Submit Registration";
+    button.textContent = "Submit Registration Application →";
   }
 });
