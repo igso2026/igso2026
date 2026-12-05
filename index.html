@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b1428">
-<meta name="description" content="SCIQORA - A complete digital science learning platform for Classes 6 to 10, online exams, Olympiads and student achievements.">
+<meta name="description" content="SCIQORA - Digital Science Learning Platform">
 <title>SCIQORA | Explore. Learn. Discover.</title>
 
 <style>
@@ -14,10 +14,9 @@
 :root {
   --navy:#0b1428;
   --navy2:#111f3d;
-  --navy3:#1a2d50;
   --gold:#e8bd62;
   --gold2:#f5d995;
-  --white:#ffffff;
+  --white:#fff;
   --bg:#f5f7fb;
   --text:#19243a;
   --muted:#748097;
@@ -33,10 +32,8 @@ body {
   line-height:1.6;
 }
 a {text-decoration:none;color:inherit}
-button {font:inherit}
+button,input,select {font:inherit}
 .container {width:min(1160px,92%);margin:auto}
-
-/* HEADER */
 
 header {
   background:rgba(11,20,40,.97);
@@ -62,18 +59,15 @@ header {
 }
 .brand span {color:var(--gold)}
 .nav-links {
-  display:flex;align-items:center;gap:25px;
+  display:flex;align-items:center;gap:20px;
   list-style:none;
 }
 .nav-links a {
   color:#d1d9e8;font-size:13px;font-weight:600;
-  transition:.2s;
 }
 .nav-links a:hover {color:var(--gold)}
 .nav-actions {display:flex;align-items:center;gap:12px}
-.nav-login {
-  color:white;font-size:13px;font-weight:700;
-}
+.nav-login {color:white;font-size:13px;font-weight:700}
 .nav-register {
   background:var(--gold);color:var(--navy);
   padding:11px 17px;border-radius:7px;
@@ -85,21 +79,12 @@ header {
   border-radius:7px;cursor:pointer;
 }
 
-/* HERO */
-
 .hero {
   background:
     radial-gradient(ellipse at 85% 30%,#293d65 0,transparent 37%),
     linear-gradient(115deg,#0b1428,#142544);
   color:white;overflow:hidden;
   position:relative;padding:95px 0 105px;
-}
-.hero:before {
-  content:"";position:absolute;
-  width:500px;height:500px;border-radius:50%;
-  border:1px solid #ffffff0c;
-  right:-130px;top:-170px;
-  box-shadow:0 0 0 55px #ffffff06,0 0 0 110px #ffffff04;
 }
 .hero-grid {
   position:relative;z-index:1;
@@ -114,10 +99,7 @@ header {
   letter-spacing:1.7px;font-weight:800;
   margin-bottom:24px;
 }
-.dot {
-  width:7px;height:7px;border-radius:50%;
-  background:var(--gold);
-}
+.dot {width:7px;height:7px;border-radius:50%;background:var(--gold)}
 .hero h1 {
   font-family:Manrope,sans-serif;
   font-size:clamp(42px,5.4vw,67px);
@@ -125,292 +107,225 @@ header {
   margin-bottom:22px;
 }
 .hero h1 span {color:var(--gold)}
-.hero-copy {
-  color:#c5cede;font-size:16px;
-  max-width:570px;margin-bottom:30px;
-}
+.hero-copy {color:#c5cede;font-size:16px;max-width:570px;margin-bottom:30px}
 .hero-buttons {display:flex;gap:13px;flex-wrap:wrap}
 .btn {
   display:inline-flex;align-items:center;
   justify-content:center;gap:8px;
   padding:13px 21px;border-radius:7px;
-  font-size:13px;font-weight:800;
-  transition:.25s;
+  font-size:13px;font-weight:800;transition:.25s;
+  border:0;cursor:pointer;
 }
 .btn:hover {transform:translateY(-3px)}
 .btn-gold {background:var(--gold);color:var(--navy)}
 .btn-light {border:1px solid #ffffff50;color:white}
-.hero-note {
-  margin-top:25px;color:#9baac1;
-  font-size:12px;
-}
-
-/* DASHBOARD PREVIEW */
+.hero-note {margin-top:25px;color:#9baac1;font-size:12px}
 
 .preview {
   background:#ffffff0c;border:1px solid #ffffff24;
   border-radius:18px;padding:19px;
   box-shadow:0 30px 70px #00000035;
-  transform:rotate(1deg);
 }
-.preview-top {
-  display:flex;justify-content:space-between;
-  align-items:center;margin-bottom:20px;
-}
+.preview-top {display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
 .preview-brand {color:white;font-size:13px;font-weight:800}
-.preview-status {
-  color:#8ee1b5;background:#8ee1b515;
-  padding:5px 9px;border-radius:20px;font-size:10px;
-}
-.preview-welcome {
-  background:linear-gradient(120deg,#263e67,#1a2b4a);
-  border-radius:12px;padding:18px;margin-bottom:14px;
-}
+.preview-status {color:#8ee1b5;background:#8ee1b515;padding:5px 9px;border-radius:20px;font-size:10px}
+.preview-welcome {background:linear-gradient(120deg,#263e67,#1a2b4a);border-radius:12px;padding:18px;margin-bottom:14px}
 .preview-welcome small {color:#b8c6da;font-size:11px}
 .preview-welcome h3 {font-size:21px;margin:5px 0}
 .preview-welcome p {color:#c5cede;font-size:11px}
-.preview-stats {
-  display:grid;grid-template-columns:repeat(2,1fr);gap:11px;
-}
-.preview-stat {
-  background:#ffffff0d;border:1px solid #ffffff15;
-  padding:15px;border-radius:10px;
-}
+.preview-stats {display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+.preview-stat {background:#ffffff0d;border:1px solid #ffffff15;padding:15px;border-radius:10px}
 .preview-stat span {color:#aab8cd;font-size:10px}
-.preview-stat strong {
-  display:block;color:var(--gold);
-  font-size:22px;margin-top:4px;
-}
-.preview-bottom {
-  display:flex;justify-content:space-between;
-  gap:12px;margin-top:14px;
-}
-.preview-mini {
-  flex:1;background:#ffffff0d;
-  border-radius:9px;padding:12px;
-}
+.preview-stat strong {display:block;color:var(--gold);font-size:22px;margin-top:4px}
+.preview-bottom {display:flex;gap:12px;margin-top:14px}
+.preview-mini {flex:1;background:#ffffff0d;border-radius:9px;padding:12px}
 .preview-mini strong {display:block;font-size:12px;color:white}
 .preview-mini span {font-size:10px;color:#aab8cd}
 
-/* TRUST STRIP */
-
-.trust {
-  border-bottom:1px solid var(--line);
-  background:white;padding:23px 0;
-}
-.trust-grid {
-  display:grid;grid-template-columns:repeat(4,1fr);
-  gap:15px;text-align:center;
-}
-.trust-item strong {
-  display:block;color:var(--navy);
-  font-size:16px;
-}
+.trust {border-bottom:1px solid var(--line);background:white;padding:23px 0}
+.trust-grid {display:grid;grid-template-columns:repeat(4,1fr);gap:15px;text-align:center}
+.trust-item strong {display:block;color:var(--navy);font-size:16px}
 .trust-item span {font-size:11px;color:var(--muted)}
 
-/* GENERAL SECTIONS */
-
 section {padding:82px 0}
-.section-head {
-  max-width:690px;text-align:center;
-  margin:0 auto 43px;
-}
-.kicker {
-  color:#a77b25;font-size:11px;
-  font-weight:800;letter-spacing:2px;
-  text-transform:uppercase;
-}
+.section-head {max-width:690px;text-align:center;margin:0 auto 43px}
+.kicker {color:#a77b25;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
 .section-head h2 {
-  font-family:Manrope,sans-serif;
-  color:var(--navy);font-size:clamp(28px,4vw,39px);
-  line-height:1.2;margin:10px 0 13px;
-  letter-spacing:-1px;
+  font-family:Manrope,sans-serif;color:var(--navy);
+  font-size:clamp(28px,4vw,39px);
+  line-height:1.2;margin:10px 0 13px;letter-spacing:-1px;
 }
 .section-head p {color:var(--muted);font-size:14px}
 
-/* CLASS */
-
-.class-section {background:var(--bg)}
-.class-grid {
-  display:grid;grid-template-columns:repeat(5,1fr);gap:15px;
-}
+.class-section,.learning-section,.ranking-section,.portal-section {background:var(--bg)}
+.class-grid {display:grid;grid-template-columns:repeat(5,1fr);gap:15px}
 .class-card {
   background:white;border:1px solid var(--line);
-  padding:25px 12px;border-radius:12px;
-  text-align:center;transition:.25s;
+  padding:25px 12px;border-radius:12px;text-align:center;transition:.25s;
 }
-.class-card:hover {
-  border-color:var(--gold);transform:translateY(-5px);
-  box-shadow:0 12px 30px #0b14280d;
-}
-.class-number {
-  font-family:Manrope,sans-serif;
-  font-size:32px;font-weight:800;color:var(--navy);
-}
+.class-card:hover {border-color:var(--gold);transform:translateY(-5px)}
+.class-number {font-family:Manrope,sans-serif;font-size:32px;font-weight:800;color:var(--navy)}
 .class-card h3 {font-size:13px;color:var(--text)}
 .class-card p {font-size:11px;color:var(--muted)}
 
-/* FEATURE CARDS */
-
-.feature-grid {
-  display:grid;grid-template-columns:repeat(3,1fr);
-  gap:18px;
-}
-.feature-card {
-  padding:25px;background:white;
-  border:1px solid var(--line);
+.feature-grid,.exam-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.feature-card,.exam-card {
+  padding:25px;background:white;border:1px solid var(--line);
   border-radius:13px;transition:.25s;
 }
-.feature-card:hover {
-  transform:translateY(-5px);
-  border-color:#d9bd7b;
-  box-shadow:0 15px 35px #0b14280c;
-}
+.feature-card:hover {transform:translateY(-5px);border-color:#d9bd7b}
 .feature-icon {
-  width:48px;height:48px;
-  display:grid;place-items:center;
-  background:#fbf3e2;border-radius:12px;
-  font-size:22px;margin-bottom:16px;
+  width:48px;height:48px;display:grid;place-items:center;
+  background:#fbf3e2;border-radius:12px;font-size:22px;margin-bottom:16px;
 }
-.feature-card h3 {font-size:16px;color:var(--navy);margin-bottom:7px}
-.feature-card p {font-size:13px;color:var(--muted)}
-
-/* LEARNING */
-
-.learning-section {background:var(--bg)}
-.subject-grid {
-  display:grid;grid-template-columns:repeat(3,1fr);
-  gap:15px;
-}
+.feature-card h3,.exam-card h3 {font-size:16px;color:var(--navy);margin-bottom:7px}
+.feature-card p,.exam-card p {font-size:13px;color:var(--muted)}
+.subject-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
 .subject {
-  background:white;border:1px solid var(--line);
-  padding:20px;border-radius:11px;
-  display:flex;gap:15px;align-items:flex-start;
+  background:white;border:1px solid var(--line);padding:20px;
+  border-radius:11px;display:flex;gap:15px;align-items:flex-start;
 }
 .subject-icon {
-  width:43px;height:43px;flex-shrink:0;
-  display:grid;place-items:center;
-  border-radius:10px;background:#f4f0e7;font-size:20px;
+  width:43px;height:43px;flex-shrink:0;display:grid;
+  place-items:center;border-radius:10px;background:#f4f0e7;font-size:20px;
 }
 .subject h3 {font-size:14px;color:var(--navy);margin-bottom:4px}
 .subject p {font-size:12px;color:var(--muted)}
+.exam-number {font-size:11px;color:#b08331;font-weight:800;letter-spacing:1px}
+.exam-card h3 {margin:8px 0}
 
-/* EXAMS */
-
-.exam-grid {
-  display:grid;grid-template-columns:repeat(3,1fr);
-  gap:17px;
-}
-.exam-card {
-  padding:23px;border:1px solid var(--line);
-  border-radius:12px;background:white;
-}
-.exam-number {
-  font-size:11px;color:#b08331;
-  font-weight:800;letter-spacing:1px;
-}
-.exam-card h3 {font-size:16px;color:var(--navy);margin:8px 0}
-.exam-card p {font-size:13px;color:var(--muted)}
-
-/* RANKING */
-
-.ranking-section {background:var(--bg)}
 .ranking-box {
-  max-width:760px;margin:auto;
-  background:white;border:1px solid var(--line);
-  border-radius:14px;padding:25px;
+  max-width:760px;margin:auto;background:white;
+  border:1px solid var(--line);border-radius:14px;padding:25px;
 }
-.ranking-head {
-  display:flex;justify-content:space-between;
-  align-items:center;gap:12px;margin-bottom:19px;
-}
+.ranking-head {display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:19px}
 .ranking-head h3 {font-size:17px;color:var(--navy)}
-.ranking-head span {
-  font-size:10px;background:#edf7ef;
-  color:#287a48;padding:6px 10px;border-radius:20px;
-}
-.rank-row {
-  display:flex;align-items:center;gap:15px;
-  padding:14px 7px;border-top:1px solid var(--line);
-}
+.ranking-head span {font-size:10px;background:#edf7ef;color:#287a48;padding:6px 10px;border-radius:20px}
+.rank-row {display:flex;align-items:center;gap:15px;padding:14px 7px;border-top:1px solid var(--line)}
 .rank-no {font-size:16px;font-weight:800;color:#a77b25;width:25px}
 .rank-person {flex:1}
 .rank-person strong {display:block;font-size:13px;color:var(--navy)}
 .rank-person small {font-size:11px;color:var(--muted)}
 .rank-score {font-size:13px;font-weight:800;color:var(--navy)}
 
-/* OLYMPIAD */
-
-.olympiad-section {
-  background:linear-gradient(120deg,#0b1428,#1b3158);
-  color:white;
-}
+.olympiad-section {background:linear-gradient(120deg,#0b1428,#1b3158);color:white}
 .olympiad-section .section-head h2 {color:white}
 .olympiad-section .section-head p {color:#bdc8da}
 .event-box {
-  max-width:800px;margin:auto;
-  border:1px solid #ffffff25;
-  border-radius:16px;padding:36px;
-  background:#ffffff09;text-align:center;
+  max-width:800px;margin:auto;border:1px solid #ffffff25;
+  border-radius:16px;padding:36px;background:#ffffff09;text-align:center;
 }
-.event-tag {
-  color:var(--gold);font-size:11px;
-  letter-spacing:2px;font-weight:800;
-}
-.event-box h3 {
-  font-family:Manrope,sans-serif;
-  font-size:clamp(25px,4vw,36px);margin:12px 0;
-}
+.event-tag {color:var(--gold);font-size:11px;letter-spacing:2px;font-weight:800}
+.event-box h3 {font-family:Manrope,sans-serif;font-size:clamp(25px,4vw,36px);margin:12px 0}
 .event-box p {font-size:14px;color:#c3cee0;margin-bottom:23px}
 
-/* STUDENT PORTAL */
+/* REGISTRATION */
+.registration-section {
+  background:linear-gradient(180deg,#f5f7fb,#ffffff);
+}
+.registration-card {
+  max-width:850px;margin:auto;background:white;
+  border:1px solid var(--line);border-radius:18px;
+  overflow:hidden;box-shadow:0 20px 60px #0b142810;
+}
+.registration-banner {
+  background:linear-gradient(120deg,#0b1428,#1b3158);
+  padding:30px;color:white;text-align:center;
+}
+.registration-banner .event-tag {display:block;margin-bottom:8px}
+.registration-banner h3 {
+  font-family:Manrope,sans-serif;font-size:27px;margin-bottom:8px;
+}
+.registration-banner p {color:#c5cede;font-size:13px}
+.fee {
+  display:inline-block;margin-top:17px;padding:8px 20px;
+  border:1px solid #e8bd6266;border-radius:30px;
+  color:var(--gold2);font-size:20px;font-weight:800;
+}
+.registration-content {padding:30px}
+.form-heading {
+  color:var(--navy);font-size:15px;font-weight:800;
+  margin:5px 0 17px;padding-bottom:9px;
+  border-bottom:1px solid var(--line);
+}
+.form-grid {display:grid;grid-template-columns:repeat(2,1fr);gap:17px}
+.form-group {display:flex;flex-direction:column;gap:7px}
+.form-group.full {grid-column:1/-1}
+.form-group label {font-size:12px;font-weight:700;color:#34415a}
+.form-group input,.form-group select {
+  width:100%;padding:13px 14px;border:1px solid #dce2eb;
+  border-radius:8px;background:#fff;color:var(--text);
+  outline:none;font-size:13px;
+}
+.form-group input:focus,.form-group select:focus {
+  border-color:#c59b45;box-shadow:0 0 0 3px #e8bd6220;
+}
+.required {color:#dc4545}
+.payment-box {
+  background:#f8f9fc;border:1px solid var(--line);
+  padding:18px;border-radius:10px;margin:22px 0;
+}
+.payment-number {
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;background:white;padding:13px;border-radius:8px;
+  border:1px dashed #c59b45;margin:12px 0;
+}
+.payment-number strong {font-size:18px;color:var(--navy);letter-spacing:1px}
+.copy-number {
+  border:0;background:var(--navy);color:white;
+  padding:8px 12px;border-radius:6px;font-size:11px;
+  font-weight:700;cursor:pointer;
+}
+.payment-methods {display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.payment-option {
+  display:flex;align-items:center;gap:8px;
+  background:white;border:1px solid var(--line);
+  border-radius:8px;padding:11px 15px;
+  font-size:13px;font-weight:700;
+}
+.payment-option input {accent-color:#a77b25}
+.payment-note {font-size:11px;color:var(--muted);line-height:1.7}
+.submit-registration {
+  width:100%;padding:15px;background:var(--navy);
+  color:white;border:0;border-radius:8px;
+  font-size:14px;font-weight:800;cursor:pointer;
+  transition:.2s;
+}
+.submit-registration:hover {background:#1b3158}
+.submit-registration:disabled {opacity:.6;cursor:not-allowed}
+#formMessage {
+  margin-top:15px;font-size:13px;text-align:center;
+  overflow-wrap:anywhere;
+}
 
-.portal-section {background:var(--bg)}
 .portal-box {
-  display:flex;align-items:center;
-  justify-content:space-between;gap:25px;
-  padding:38px;border-radius:16px;
-  background:linear-gradient(115deg,#17294b,#263f68);
-  color:white;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:25px;padding:38px;border-radius:16px;
+  background:linear-gradient(115deg,#17294b,#263f68);color:white;
 }
-.portal-box h2 {
-  font-family:Manrope,sans-serif;
-  font-size:27px;margin-bottom:8px;
-}
+.portal-box h2 {font-family:Manrope,sans-serif;font-size:27px;margin-bottom:8px}
 .portal-box p {color:#cbd5e5;font-size:13px;max-width:620px}
 
-/* FOOTER */
-
 footer {background:#080f20;color:#c5cede;padding:52px 0 20px}
-.footer-grid {
-  display:grid;grid-template-columns:2fr 1fr 1fr;
-  gap:35px;margin-bottom:35px;
-}
+.footer-grid {display:grid;grid-template-columns:2fr 1fr 1fr;gap:35px;margin-bottom:35px}
 footer .brand {margin-bottom:16px}
 footer h3 {font-size:14px;color:white;margin-bottom:14px}
 footer p,footer a {font-size:12px;color:#aebbd0}
 .footer-links {display:grid;gap:9px}
 .footer-links a:hover {color:var(--gold)}
-.copyright {
-  border-top:1px solid #ffffff19;
-  padding-top:19px;text-align:center;
-  color:#8998ad;font-size:11px;
-}
-
-/* RESPONSIVE */
+.copyright {border-top:1px solid #ffffff19;padding-top:19px;text-align:center;color:#8998ad;font-size:11px}
 
 @media(max-width:950px) {
   .nav-links {
-    display:none;position:absolute;top:76px;
-    left:0;right:0;background:var(--navy);
-    padding:22px 5%;flex-direction:column;
-    align-items:flex-start;gap:17px;
+    display:none;position:absolute;top:76px;left:0;right:0;
+    background:var(--navy);padding:22px 5%;
+    flex-direction:column;align-items:flex-start;gap:17px;
     border-top:1px solid #ffffff22;
   }
   .nav-links.active {display:flex}
   .menu-btn {display:block}
   .hero-grid {grid-template-columns:1fr;gap:45px}
-  .preview {max-width:560px;width:100%;transform:none}
+  .preview {max-width:560px;width:100%}
   .feature-grid,.exam-grid {grid-template-columns:repeat(2,1fr)}
   .subject-grid {grid-template-columns:repeat(2,1fr)}
 }
@@ -423,9 +338,7 @@ footer p,footer a {font-size:12px;color:#aebbd0}
   .nav-register {padding:9px 12px;font-size:11px}
   .brand {font-size:20px}
   .brand-icon {width:37px;height:37px}
-  .feature-grid,.exam-grid,.subject-grid,.footer-grid {
-    grid-template-columns:1fr
-  }
+  .feature-grid,.exam-grid,.subject-grid,.footer-grid {grid-template-columns:1fr}
   .class-grid {grid-template-columns:repeat(2,1fr)}
   .trust-grid {grid-template-columns:repeat(2,1fr);row-gap:20px}
   .portal-box {flex-direction:column;align-items:flex-start;padding:26px 20px}
@@ -433,6 +346,12 @@ footer p,footer a {font-size:12px;color:#aebbd0}
   .ranking-box {padding:17px}
   .preview {padding:13px}
   .hero-copy {font-size:14px}
+  .registration-content {padding:20px 16px}
+  .form-grid {grid-template-columns:1fr}
+  .form-group.full {grid-column:auto}
+  .registration-banner {padding:25px 15px}
+  .registration-banner h3 {font-size:23px}
+  .payment-number strong {font-size:15px}
 }
 </style>
 </head>
@@ -454,41 +373,33 @@ footer p,footer a {font-size:12px;color:#aebbd0}
       <li><a href="#learning">Learning</a></li>
       <li><a href="#exams">Exams</a></li>
       <li><a href="#olympiads">Olympiads</a></li>
+      <li><a href="#registration">Registration</a></li>
       <li><a href="#ranking">Ranking</a></li>
     </ul>
 
     <div class="nav-actions">
       <a href="student.html" class="nav-login">Sign In</a>
-      <a href="#olympiads" class="nav-register">Explore Platform ↗</a>
+      <a href="#registration" class="nav-register">Register Now ↗</a>
     </div>
   </div>
 </header>
 
 <main>
 
-<!-- HERO -->
 <section class="hero" id="home">
   <div class="container hero-grid">
-
     <div>
       <div class="eyebrow"><span class="dot"></span> DIGITAL SCIENCE LEARNING PLATFORM</div>
-
-      <h1>
-        Think Beyond.<br>
-        <span>Learn Without Limits.</span>
-      </h1>
-
+      <h1>Think Beyond.<br><span>Learn Without Limits.</span></h1>
       <p class="hero-copy">
         Discover a smarter way to learn, practice and compete.
         SCIQORA brings digital education, science examinations,
         Olympiads and student achievements together in one platform.
       </p>
-
       <div class="hero-buttons">
         <a href="#learning" class="btn btn-gold">Explore Learning →</a>
         <a href="#olympiads" class="btn btn-light">Discover Olympiads</a>
       </div>
-
       <div class="hero-note">Designed for students of Classes 6–10 and beyond.</div>
     </div>
 
@@ -497,56 +408,26 @@ footer p,footer a {font-size:12px;color:#aebbd0}
         <div class="preview-brand">SCIQORA / STUDENT OVERVIEW</div>
         <div class="preview-status">● Platform Preview</div>
       </div>
-
       <div class="preview-welcome">
         <small>WELCOME TO YOUR LEARNING SPACE</small>
         <h3>Explore Your Potential.</h3>
         <p>Learn • Practice • Compete • Achieve</p>
       </div>
-
       <div class="preview-stats">
-        <div class="preview-stat">
-          <span>LEARNING</span>
-          <strong>01</strong>
-          <span>Class-wise lessons</span>
-        </div>
-        <div class="preview-stat">
-          <span>EXAMINATION</span>
-          <strong>02</strong>
-          <span>Practice and tests</span>
-        </div>
-        <div class="preview-stat">
-          <span>COMPETITION</span>
-          <strong>03</strong>
-          <span>Science Olympiads</span>
-        </div>
-        <div class="preview-stat">
-          <span>ACHIEVEMENT</span>
-          <strong>04</strong>
-          <span>Results and ranking</span>
-        </div>
+        <div class="preview-stat"><span>LEARNING</span><strong>01</strong><span>Class-wise lessons</span></div>
+        <div class="preview-stat"><span>EXAMINATION</span><strong>02</strong><span>Practice and tests</span></div>
+        <div class="preview-stat"><span>COMPETITION</span><strong>03</strong><span>Science Olympiads</span></div>
+        <div class="preview-stat"><span>ACHIEVEMENT</span><strong>04</strong><span>Results and ranking</span></div>
       </div>
-
       <div class="preview-bottom">
-        <div class="preview-mini">
-          <strong>Learn</strong>
-          <span>Study materials</span>
-        </div>
-        <div class="preview-mini">
-          <strong>Practice</strong>
-          <span>Question bank</span>
-        </div>
-        <div class="preview-mini">
-          <strong>Achieve</strong>
-          <span>Certificates</span>
-        </div>
+        <div class="preview-mini"><strong>Learn</strong><span>Study materials</span></div>
+        <div class="preview-mini"><strong>Practice</strong><span>Question bank</span></div>
+        <div class="preview-mini"><strong>Achieve</strong><span>Certificates</span></div>
       </div>
     </div>
-
   </div>
 </section>
 
-<!-- PLATFORM OVERVIEW -->
 <div class="trust">
   <div class="container trust-grid">
     <div class="trust-item"><strong>Classes 6–10</strong><span>Dedicated learning</span></div>
@@ -556,7 +437,6 @@ footer p,footer a {font-size:12px;color:#aebbd0}
   </div>
 </div>
 
-<!-- CLASSES -->
 <section class="class-section" id="classes">
   <div class="container">
     <div class="section-head">
@@ -564,7 +444,6 @@ footer p,footer a {font-size:12px;color:#aebbd0}
       <h2>Choose Your Class</h2>
       <p>Structured learning spaces for school students, from foundational concepts to advanced topics.</p>
     </div>
-
     <div class="class-grid">
       <a href="#learning" class="class-card"><div class="class-number">06</div><h3>Class Six</h3><p>Explore the basics</p></a>
       <a href="#learning" class="class-card"><div class="class-number">07</div><h3>Class Seven</h3><p>Build knowledge</p></a>
@@ -575,7 +454,6 @@ footer p,footer a {font-size:12px;color:#aebbd0}
   </div>
 </section>
 
-<!-- LEARNING -->
 <section id="learning">
   <div class="container">
     <div class="section-head">
@@ -583,7 +461,6 @@ footer p,footer a {font-size:12px;color:#aebbd0}
       <h2>Knowledge for Every Curious Mind</h2>
       <p>Explore subjects, lessons and educational resources through one organized learning environment.</p>
     </div>
-
     <div class="subject-grid">
       <div class="subject"><div class="subject-icon">🔬</div><div><h3>General Science</h3><p>Scientific concepts, discoveries and exploration.</p></div></div>
       <div class="subject"><div class="subject-icon">⚡</div><div><h3>Physics</h3><p>Motion, energy, electricity and the universe.</p></div></div>
@@ -598,7 +475,6 @@ footer p,footer a {font-size:12px;color:#aebbd0}
   </div>
 </section>
 
-<!-- FEATURES -->
 <section class="learning-section">
   <div class="container">
     <div class="section-head">
@@ -606,7 +482,6 @@ footer p,footer a {font-size:12px;color:#aebbd0}
       <h2>Everything in One Place</h2>
       <p>A connected environment for learning, examination, competition and academic development.</p>
     </div>
-
     <div class="feature-grid">
       <article class="feature-card"><div class="feature-icon">📚</div><h3>Digital Study Library</h3><p>Organized notes, learning resources, PDFs and chapter summaries.</p></article>
       <article class="feature-card"><div class="feature-icon">🧠</div><h3>Practice Zone</h3><p>MCQ practice, topic-based questions and knowledge challenges.</p></article>
@@ -618,7 +493,6 @@ footer p,footer a {font-size:12px;color:#aebbd0}
   </div>
 </section>
 
-<!-- EXAMS -->
 <section id="exams">
   <div class="container">
     <div class="section-head">
@@ -626,7 +500,6 @@ footer p,footer a {font-size:12px;color:#aebbd0}
       <h2>Examination & Assessment</h2>
       <p>Prepare with structured tests and challenge yourself through online examinations.</p>
     </div>
-
     <div class="exam-grid">
       <div class="exam-card"><div class="exam-number">01 / PRACTICE</div><h3>Chapter-wise Tests</h3><p>Evaluate your understanding after every chapter.</p></div>
       <div class="exam-card"><div class="exam-number">02 / ASSESSMENT</div><h3>Subject-wise Exams</h3><p>Test your knowledge in individual subjects.</p></div>
@@ -638,7 +511,6 @@ footer p,footer a {font-size:12px;color:#aebbd0}
   </div>
 </section>
 
-<!-- RANKING -->
 <section class="ranking-section" id="ranking">
   <div class="container">
     <div class="section-head">
@@ -646,23 +518,16 @@ footer p,footer a {font-size:12px;color:#aebbd0}
       <h2>Ranking & Leaderboard</h2>
       <p>Celebrate progress and encourage healthy academic competition.</p>
     </div>
-
     <div class="ranking-box">
-      <div class="ranking-head">
-        <h3>SCIQORA Leaderboard</h3>
-        <span>DESIGN PREVIEW</span>
-      </div>
-
+      <div class="ranking-head"><h3>SCIQORA Leaderboard</h3><span>DESIGN PREVIEW</span></div>
       <div class="rank-row"><div class="rank-no">01</div><div class="rank-person"><strong>Student Profile</strong><small>Class-wise Ranking</small></div><div class="rank-score">—</div></div>
       <div class="rank-row"><div class="rank-no">02</div><div class="rank-person"><strong>Student Profile</strong><small>Subject-wise Ranking</small></div><div class="rank-score">—</div></div>
       <div class="rank-row"><div class="rank-no">03</div><div class="rank-person"><strong>Student Profile</strong><small>Overall Ranking</small></div><div class="rank-score">—</div></div>
-
       <p style="font-size:11px;color:#8993a5;margin-top:15px">Illustrative layout only. Actual rankings will be calculated from verified examination results.</p>
     </div>
   </div>
 </section>
 
-<!-- OLYMPIADS -->
 <section class="olympiad-section" id="olympiads">
   <div class="container">
     <div class="section-head">
@@ -670,17 +535,139 @@ footer p,footer a {font-size:12px;color:#aebbd0}
       <h2>Explore Science Olympiads</h2>
       <p>Discover competitions, challenge your knowledge and take your scientific curiosity further.</p>
     </div>
-
     <div class="event-box">
       <div class="event-tag">FEATURED EVENT · 2026</div>
       <h3>ASTRAVION Science Olympiad 2026</h3>
       <p>Challenge your scientific knowledge, develop problem-solving skills and become part of an exciting science competition.</p>
-      <a href="index.html#registration" class="btn btn-gold">Registration Section Coming Soon →</a>
+      <a href="#registration" class="btn btn-gold">Register for ASTRAVION →</a>
     </div>
   </div>
 </section>
 
-<!-- PORTAL -->
+<!-- ASTRAVION REGISTRATION -->
+<section class="registration-section" id="registration">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">JOIN THE COMPETITION</div>
+      <h2>ASTRAVION Registration</h2>
+      <p>Complete the form and submit your payment information to register for the Science Olympiad 2026.</p>
+    </div>
+
+    <div class="registration-card">
+      <div class="registration-banner">
+        <span class="event-tag">SCIQORA PRESENTS · 2026</span>
+        <h3>ASTRAVION Science Olympiad</h3>
+        <p>Explore Science. Challenge Yourself. Achieve More.</p>
+        <div class="fee">Registration Fee: ৳100</div>
+      </div>
+
+      <div class="registration-content">
+        <form id="registrationForm">
+
+          <div class="form-heading">01 — Student Information</div>
+
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label for="fullName">Student Full Name <span class="required">*</span></label>
+              <input type="text" id="fullName" name="fullName" placeholder="Enter student's full name" required maxlength="100">
+            </div>
+
+            <div class="form-group">
+              <label for="guardianName">Guardian Name <span class="required">*</span></label>
+              <input type="text" id="guardianName" name="guardianName" placeholder="Enter guardian's name" required maxlength="100">
+            </div>
+
+            <div class="form-group">
+              <label for="guardianPhone">Guardian Mobile Number <span class="required">*</span></label>
+              <input type="tel" id="guardianPhone" name="guardianPhone" placeholder="01XXXXXXXXX" required minlength="8" maxlength="20">
+            </div>
+
+            <div class="form-group">
+              <label for="school">School / Institution <span class="required">*</span></label>
+              <input type="text" id="school" name="school" placeholder="Enter school name" required maxlength="150">
+            </div>
+
+            <div class="form-group">
+              <label for="className">Class <span class="required">*</span></label>
+              <select id="className" name="className" required>
+                <option value="">Select your class</option>
+                <option value="6">Class 6</option>
+                <option value="7">Class 7</option>
+                <option value="8">Class 8</option>
+                <option value="9">Class 9</option>
+                <option value="10">Class 10</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="district">District <span class="required">*</span></label>
+              <input type="text" id="district" name="district" placeholder="Enter your district" required maxlength="100">
+            </div>
+
+            <div class="form-group full">
+              <label for="email">Email Address (Optional)</label>
+              <input type="email" id="email" name="email" placeholder="Enter email address if available">
+            </div>
+
+          </div>
+
+          <div class="form-heading" style="margin-top:30px">02 — Payment Information</div>
+
+          <div class="payment-box">
+            <strong style="font-size:14px;color:#172554">Send Money to the following number</strong>
+
+            <div class="payment-number">
+              <strong id="paymentNumber">0132997971</strong>
+              <button type="button" class="copy-number" id="copyNumber">Copy Number</button>
+            </div>
+
+            <p class="payment-note">
+              Registration Fee: ৳100. Please send ৳100 using bKash or Nagad.
+              After completing the payment, enter the sender mobile number and Transaction ID below.
+            </p>
+          </div>
+
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label>Payment Method <span class="required">*</span></label>
+              <select id="paymentMethod" name="paymentMethod" required>
+                <option value="">Select payment method</option>
+                <option value="bKash">bKash</option>
+                <option value="Nagad">Nagad</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="senderPhone">Sender Mobile Number <span class="required">*</span></label>
+              <input type="tel" id="senderPhone" name="senderPhone" placeholder="01XXXXXXXXX" required minlength="8" maxlength="20">
+            </div>
+
+            <div class="form-group full">
+              <label for="transactionId">Transaction ID <span class="required">*</span></label>
+              <input type="text" id="transactionId" name="transactionId" placeholder="Enter payment Transaction ID" required maxlength="100">
+            </div>
+
+          </div>
+
+          <p class="payment-note" style="margin:18px 0">
+            By submitting this form, you confirm that the information provided is correct.
+            Your application will remain pending until the payment is verified by the administration.
+          </p>
+
+          <button type="submit" class="submit-registration">
+            Submit Registration Application →
+          </button>
+
+          <div id="formMessage" role="status" aria-live="polite"></div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="portal-section" id="portal">
   <div class="container">
     <div class="portal-box">
@@ -696,7 +683,6 @@ footer p,footer a {font-size:12px;color:#aebbd0}
 
 </main>
 
-<!-- FOOTER -->
 <footer>
   <div class="container">
     <div class="footer-grid">
@@ -704,7 +690,6 @@ footer p,footer a {font-size:12px;color:#aebbd0}
         <a href="#home" class="brand"><div class="brand-icon">S</div> SCIQ<span>ORA</span></a>
         <p style="max-width:340px">A digital science learning platform connecting education, examinations, Olympiads and student achievements.</p>
       </div>
-
       <div>
         <h3>Explore</h3>
         <div class="footer-links">
@@ -714,18 +699,16 @@ footer p,footer a {font-size:12px;color:#aebbd0}
           <a href="#ranking">Leaderboard</a>
         </div>
       </div>
-
       <div>
         <h3>Discover</h3>
         <div class="footer-links">
           <a href="#olympiads">Olympiads</a>
+          <a href="#registration">Registration</a>
           <a href="#portal">Student Portal</a>
-          <a href="#about">About SCIQORA</a>
           <a href="#home">Back to Top ↑</a>
         </div>
       </div>
     </div>
-
     <div class="copyright">
       © 2026 SCIQORA. All Rights Reserved.<br>
       Explore. Learn. Discover.
@@ -746,7 +729,22 @@ document.querySelectorAll(".nav-links a").forEach(link => {
     navLinks.classList.remove("active");
   });
 });
+
+document.getElementById("copyNumber").addEventListener("click", async () => {
+  const number = document.getElementById("paymentNumber").textContent;
+  const button = document.getElementById("copyNumber");
+
+  try {
+    await navigator.clipboard.writeText(number);
+    button.textContent = "Copied!";
+    setTimeout(() => button.textContent = "Copy Number", 1800);
+  } catch (error) {
+    button.textContent = number;
+  }
+});
 </script>
+
+<script type="module" src="registration.js"></script>
 
 </body>
 </html>
