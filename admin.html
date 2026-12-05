@@ -8,21 +8,19 @@
   <link rel="stylesheet" href="style.css">
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
       font-family: Arial, sans-serif;
-      background: #f4f6fb;
+      background: #f3f5fa;
       color: #172554;
     }
 
     header {
       background: linear-gradient(135deg, #07152f, #142b50);
       color: white;
-      padding: 28px 16px;
+      padding: 25px 16px;
       text-align: center;
       border-bottom: 4px solid #d6ad55;
     }
@@ -31,172 +29,225 @@
       font-size: 28px;
       font-weight: 800;
       letter-spacing: 3px;
-      color: #ffffff;
     }
 
-    .brand span {
-      color: #e5bd69;
-    }
+    .brand span { color: #e5bd69; }
 
     header p {
       color: #cbd5e1;
-      margin: 9px 0 0;
-      font-size: 14px;
+      margin: 8px 0 0;
+      font-size: 13px;
     }
 
     .container {
-      max-width: 760px;
-      margin: 35px auto;
+      max-width: 1100px;
+      margin: 30px auto;
       padding: 15px;
     }
 
     .panel {
       background: white;
-      padding: 27px;
-      border-radius: 15px;
-      box-shadow: 0 8px 28px #0f172a0c;
-      margin-bottom: 22px;
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: 0 6px 25px #0f172a0b;
+      margin-bottom: 20px;
       border: 1px solid #e5eaf2;
     }
 
     h2 {
-      color: #10264a;
-      margin-top: 0;
+      margin: 0 0 10px;
       font-size: 21px;
+      color: #10264a;
     }
 
-    .section-subtitle {
+    .subtitle {
       color: #64748b;
       font-size: 14px;
       line-height: 1.6;
     }
 
-    input {
+    input, select {
       width: 100%;
-      padding: 15px;
-      margin: 10px 0;
+      padding: 14px;
+      margin: 9px 0;
       border: 1px solid #cbd5e1;
-      border-radius: 9px;
+      border-radius: 8px;
       font-size: 15px;
-      outline: none;
       background: #fbfcff;
     }
 
-    input:focus {
+    input:focus, select:focus {
+      outline: none;
       border-color: #c49a45;
-      box-shadow: 0 0 0 3px #c49a4520;
     }
 
     button {
-      padding: 14px 20px;
+      padding: 13px 18px;
       border: none;
-      border-radius: 9px;
+      border-radius: 8px;
       background: #10264a;
       color: white;
       cursor: pointer;
-      font-size: 15px;
       font-weight: 600;
-      transition: 0.2s;
+      font-size: 14px;
     }
 
-    button:hover {
-      background: #1d3d6b;
+    button:hover { background: #1d3d6b; }
+
+    button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
     }
 
-    .search-button {
-      width: 100%;
+    .gold-button {
       background: #c49a45;
-      color: #101f38;
-      margin-top: 8px;
+      color: #10264a;
     }
 
-    .search-button:hover {
-      background: #b58a34;
-    }
+    .gold-button:hover { background: #b58a34; }
 
     .logout {
       background: #b42332;
     }
 
-    .logout:hover {
-      background: #921c29;
+    .logout:hover { background: #921c29; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 20px;
+      border: 1px solid #e5eaf2;
+      border-radius: 12px;
+    }
+
+    .stat-card p {
+      margin: 0 0 10px;
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .stat-card strong {
+      font-size: 27px;
+      color: #10264a;
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .application-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 15px;
+      background: #fff;
+    }
+
+    .application-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid #e8edf4;
+      padding-bottom: 13px;
+      margin-bottom: 12px;
+    }
+
+    .application-top h3 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 6px 11px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      background: #fff3d6;
+      color: #8a5b00;
     }
 
     .profile-row {
-      padding: 14px 0;
-      border-bottom: 1px solid #e8edf4;
       display: flex;
       justify-content: space-between;
       gap: 15px;
+      padding: 10px 0;
+      border-bottom: 1px solid #eef1f5;
+      font-size: 14px;
     }
 
-    .profile-row strong {
-      color: #64748b;
-    }
+    .profile-row strong { color: #64748b; }
 
     .profile-row span {
       text-align: right;
-      overflow-wrap: anywhere;
-      color: #172554;
       font-weight: 600;
+      overflow-wrap: anywhere;
     }
 
-    #resultSection,
-    #dashboardSection {
+    .payment-box {
+      background: #f8fafc;
+      padding: 15px;
+      border-radius: 9px;
+      margin-top: 15px;
+    }
+
+    .payment-box h4 {
+      margin: 0 0 10px;
+      color: #10264a;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 30px 15px;
+      color: #64748b;
+      background: #f8fafc;
+      border-radius: 10px;
+      margin-top: 15px;
+    }
+
+    #dashboardSection,
+    #resultSection {
       display: none;
     }
 
-    .student-profile {
-      border: 1px solid #e2e8f0;
-      border-radius: 11px;
-      padding: 18px;
-      margin-top: 15px;
-      background: #ffffff;
-    }
-
-    .roll {
-      background: #10264a;
-      color: #f5d58e;
-      padding: 16px;
-      text-align: center;
-      border-radius: 9px;
-      font-size: 19px;
-      font-weight: bold;
-      margin-bottom: 18px;
-      overflow-wrap: anywhere;
-    }
-
-    #adminMessage,
+    #loginMessage,
     #searchMessage,
-    #loginMessage {
-      color: #475569;
+    #adminMessage {
       overflow-wrap: anywhere;
+      font-size: 14px;
     }
 
     .footer {
       text-align: center;
       color: #94a3b8;
       font-size: 12px;
-      padding: 15px;
+      padding: 20px;
     }
 
-    @media (max-width: 480px) {
-      .panel {
-        padding: 19px;
-      }
+    @media (max-width: 650px) {
+      .stats { grid-template-columns: 1fr; }
+      .panel { padding: 18px; }
 
       .profile-row {
         flex-direction: column;
-        gap: 6px;
+        gap: 5px;
       }
 
-      .profile-row span {
-        text-align: left;
-      }
-
-      .brand {
-        font-size: 24px;
-      }
+      .profile-row span { text-align: left; }
+      .brand { font-size: 24px; }
     }
   </style>
 </head>
@@ -205,24 +256,33 @@
 
 <header>
   <div class="brand">SCI<span>QORA</span></div>
-  <p>ASTRAVION Science Olympiad</p>
-  <p>Administrator Control Panel</p>
+  <p>ASTRAVION Science Olympiad 2026</p>
+  <p>Administrator Control Center</p>
 </header>
 
 <main class="container">
 
+  <!-- ADMIN LOGIN -->
   <section id="loginSection" class="panel">
-    <h2>Admin Login</h2>
-    <p class="section-subtitle">
-      Sign in to access the SCIQORA student management system.
+    <h2>Administrator Login</h2>
+    <p class="subtitle">
+      Sign in to manage ASTRAVION registrations and student applications.
     </p>
 
     <form id="loginForm">
-      <input type="email" id="adminEmail"
-        placeholder="Admin Email" required>
+      <input
+        type="email"
+        id="adminEmail"
+        placeholder="Admin Email"
+        required
+      >
 
-      <input type="password" id="adminPassword"
-        placeholder="Admin Password" required>
+      <input
+        type="password"
+        id="adminPassword"
+        placeholder="Admin Password"
+        required
+      >
 
       <button type="submit">Secure Login</button>
     </form>
@@ -230,12 +290,67 @@
     <p id="loginMessage"></p>
   </section>
 
+  <!-- ADMIN DASHBOARD -->
   <section id="dashboardSection">
 
-    <div class="panel">
-      <h2>Student Management</h2>
-      <p class="section-subtitle">
-        Find registered students using their Guardian Mobile Number.
+    <div class="section-heading">
+      <div>
+        <h2>Dashboard Overview</h2>
+        <p class="subtitle">Manage student registrations and payments.</p>
+      </div>
+
+      <button class="logout" id="logoutButton">Logout</button>
+    </div>
+
+    <!-- STATISTICS -->
+    <div class="stats">
+
+      <div class="stat-card">
+        <p>Pending Applications</p>
+        <strong id="pendingCount">—</strong>
+      </div>
+
+      <div class="stat-card">
+        <p>Confirmed Students</p>
+        <strong id="confirmedCount">—</strong>
+      </div>
+
+      <div class="stat-card">
+        <p>Rejected Applications</p>
+        <strong id="rejectedCount">—</strong>
+      </div>
+
+    </div>
+
+    <!-- APPLICATIONS -->
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <h2>Student Applications</h2>
+          <p class="subtitle">
+            Review student information and verify payment details.
+          </p>
+        </div>
+
+        <button class="gold-button" id="refreshButton">
+          Refresh Applications
+        </button>
+      </div>
+
+      <div id="adminMessage"></div>
+
+      <div id="pendingApplications">
+        <div class="empty-state">
+          Applications will appear here.
+        </div>
+      </div>
+    </section>
+
+    <!-- SEARCH -->
+    <section class="panel">
+      <h2>Find Student</h2>
+      <p class="subtitle">
+        Search using the Guardian Mobile Number.
       </p>
 
       <input
@@ -245,31 +360,25 @@
         autocomplete="off"
       >
 
-      <button class="search-button" id="searchButton">
+      <button class="gold-button" id="searchButton">
         Search Student
       </button>
 
       <p id="searchMessage"></p>
-    </div>
 
-    <section id="resultSection" class="panel">
-      <h2>Student Profile</h2>
-      <div id="studentProfiles"></div>
+      <section id="resultSection">
+        <h2>Student Profile</h2>
+        <div id="studentProfiles"></div>
+      </section>
     </section>
-
-    <div class="panel">
-      <button class="logout" id="logoutButton">
-        Logout
-      </button>
-    </div>
 
   </section>
 
 </main>
 
-<div class="footer">
+<footer class="footer">
   © 2026 SCIQORA · ASTRAVION Science Olympiad
-</div>
+</footer>
 
 <script type="module" src="admin.js"></script>
 
